@@ -8,7 +8,11 @@ const db = await createDb(config.databaseUrl)
 const app = Fastify(fastifyOptions(config))
 await configureApp(app, { config, db })
 
-// Vercel's Fastify runtime expects the entrypoint to start its HTTP server.
-await app.listen({ host: config.host, port: config.port })
+// Vercel detects Fastify from this entrypoint and owns request handling. Start
+// the listener as the platform's Fastify examples do; awaiting listen() here
+// can hold function initialization open until Vercel kills it on timeout.
+void app.listen({ port: config.port }).catch((error: unknown) => {
+  app.log.error({ err: error }, 'Не удалось запустить Fastify listener')
+})
 
 export default app
