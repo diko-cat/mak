@@ -8,8 +8,6 @@ const db = await createDb(config.databaseUrl)
 const app = Fastify(fastifyOptions(config))
 await configureApp(app, { config, db })
 
-// Vercel detects this as the Fastify function entrypoint. The local CLI lives
-// in cli.ts so Vercel cannot accidentally select the standalone listener.
-void app.listen({ port: config.port })
-
+// Vercel invokes the exported Fastify instance per request. The standalone
+// listener stays in cli.ts and is not a Vercel-detectable entrypoint.
 export default app
