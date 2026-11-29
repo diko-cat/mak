@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { getAppointments, getConclusions, getLabTests, getPatients, getServices } from '../../api'
 import type { Appointment, LabTest, MedicalConclusion, Patient, Service } from '../../types'
 import { errorMessage } from '../cabinet/format'
-import { useDemoDataRevision } from '../../store/demoData'
 
 export interface DoctorData {
   appointments: Appointment[]
@@ -20,7 +19,7 @@ export function useDoctorData(doctorId: string | undefined) {
 
   const reload = useCallback(async () => {
     if (!doctorId) {
-      setError('В демо-аккаунте не найден профиль врача.')
+      setError('В аккаунте не найден профиль врача.')
       return
     }
     try {
@@ -39,9 +38,7 @@ export function useDoctorData(doctorId: string | undefined) {
     }
   }, [doctorId])
 
-  // Перечитываем после любого изменения демо-данных, в том числе из другой вкладки.
-  const revision = useDemoDataRevision()
-  useEffect(() => { void reload() }, [reload, revision])
+  useEffect(() => { void reload() }, [reload])
 
   const patientOf = (id: string) => data?.patients.find((patient) => patient.id === id)
   const serviceOf = (id: string) => data?.services.find((service) => service.id === id)

@@ -102,7 +102,7 @@ npm test                      # 35 тестов на встроенной баз
 | 429 | `RATE_LIMITED` |
 | 500 / 503 | `INTERNAL_ERROR`, `DATABASE_UNAVAILABLE` |
 
-Правила записи (Человек 2) добавляют свои коды из `docs/demo-store.md`: `PAST_APPOINTMENT`, `OUTSIDE_WORKING_HOURS`, `SAME_APPOINTMENT_TIME`, `NOT_APPOINTMENT_DAY`, `PATIENT_ALREADY_ARRIVED`, `DOCTOR_INACTIVE` и т. д.
+Правила записи (Человек 2) добавляют коды `PAST_APPOINTMENT`, `OUTSIDE_WORKING_HOURS`, `SAME_APPOINTMENT_TIME`, `NOT_APPOINTMENT_DAY`, `PATIENT_ALREADY_ARRIVED`, `DOCTOR_INACTIVE` и т. д.
 
 ## API
 
@@ -187,7 +187,7 @@ npm test                      # 35 тестов на встроенной баз
 
 ## Публикация
 
-- Сейчас в репозитории один Vercel-проект (`.vercel/project.json` → `mak`), он публикует только статический фронтенд; отдельного демо-развёртывания в конфигурации нет. `vercel.json` содержит только SPA-переписывания.
+- В репозитории один Vercel-проект (`.vercel/project.json` → `mak`); отдельного демо-развёртывания в конфигурации нет. `vercel.json` проксирует `/api/*` на серверный адрес из плейсхолдера и переписывает SPA-маршруты на `index.html`.
 - Сервер — обычный долгоживущий Node-процесс (Render, Fly.io, Railway, VPS) с управляемым PostgreSQL. Шаги: `npm ci`, `npm run build`, `npm run db:migrate:prod`, `npm start`; переменные: `NODE_ENV=production`, `DATABASE_URL`, `CLINIC_TIMEZONE`, `TRUST_PROXY=true`.
 - Чтобы cookie сессии работала без CORS, фронтенд и API должны быть на одном домене. Предложение для Человека 3:
   - в `vercel.json` **первым** правилом `{ "source": "/api/:path*", "destination": "https://<адрес-сервера>/api/:path*" }`;

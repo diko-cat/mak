@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { roleHomePath } from '../pages/public/SiteHeader'
-import { useSession } from '../store/session'
+import { initializeSession, useSession, useSessionError, useSessionLoading } from '../store/session'
 import type { Role } from '../types'
+import { Button } from '../components/ui'
 
 interface ProtectedRouteProps extends PropsWithChildren {
   role: Role
@@ -10,11 +11,16 @@ interface ProtectedRouteProps extends PropsWithChildren {
 
 export function ProtectedRoute({ role, children }: ProtectedRouteProps) {
   const user = useSession()
+  const loading = useSessionLoading()
+  const sessionError = useSessionError()
   const location = useLocation()
 
+  if (loading) return <main className="container"><p role="status">Проверяем сессию…</p></main>
+  if (sessionError) return <main className="container stack"><p className="form-message form-message--error" role="alert">{sessionError}</p><Button type="button" variant="secondary" onClick={() => void initializeSession()}>Повторить</Button></main>
+
   if (!user) {
-    return <Navigate to={`/login?role=${role}`} replace state={{
-      message: 'Чтобы продолжить, войдите в демо-аккаунт. После входа вы вернётесь в нужный раздел.',
+    return <Navigate to="/login" replace state={{
+      message: 'Чтобы продолжить, войдите в аккаунт. После входа вы вернётесь в нужный раздел.',
       from: { pathname: location.pathname, search: location.search, hash: location.hash },
     }} />
   }

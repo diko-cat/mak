@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { initializeSession } from '../store/session'
 import { AdminPage } from '../pages/admin/AdminPage'
 import { DoctorPage } from '../pages/public/DoctorPage'
 import { HomePage } from '../pages/public/HomePage'
@@ -22,6 +23,8 @@ function ScrollToTop() {
 }
 
 export function AppRoutes() {
+  useEffect(() => { void initializeSession() }, [])
+
   return (
     <>
       <ScrollToTop />

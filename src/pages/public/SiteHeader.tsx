@@ -1,11 +1,10 @@
-import { ArrowUpRight, Menu, Moon, Sun } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { ArrowUpRight, LogOut, Menu, Moon, Sun } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { getDemoCredentials, login } from '../../api'
-import { useSession, clearSession, setSession } from '../../store/session'
+import { logout } from '../../api'
+import { useSession, clearSession } from '../../store/session'
 import { toggleTheme, useTheme } from '../../store/theme'
 import type { Role } from '../../types'
-import { RoleMenu } from './RoleMenu'
 
 export const siteLinks = [
   { to: '/about', label: 'О клинике' },
@@ -22,34 +21,26 @@ export function SiteHeader() {
   const user = useSession()
   const theme = useTheme()
   const navigate = useNavigate()
-  const { pathname, key: locationKey } = useLocation()
-  const signingOut = useRef(false)
+  const { pathname } = useLocation()
   const menuRef = useRef<HTMLDetailsElement>(null)
-
-  useEffect(() => {
-    if (!signingOut.current) return
-    signingOut.current = false
-    clearSession()
-  }, [locationKey])
+  const [signingOut, setSigningOut] = useState(false)
+  const [error, setError] = useState('')
 
   // Мобильное меню закрывается после любого перехода.
   useEffect(() => { menuRef.current?.removeAttribute('open') }, [pathname])
 
-  /** «Войти как…»: сразу входим демо-аккаунтом выбранной роли и открываем её кабинет. */
-  async function switchRole(role: Role) {
+  async function signOut() {
+    setSigningOut(true)
+    setError('')
     try {
-      setSession(await login(await getDemoCredentials(role)))
-      navigate(roleHomePath(role), { state: null })
-    } catch {
+      await logout()
       clearSession()
-      navigate(`/login?role=${role}`)
+      navigate('/', { state: { notice: 'Вы вышли из аккаунта.' } })
+    } catch (logoutError) {
+      setError(logoutError instanceof Error ? logoutError.message : 'Не удалось выйти из аккаунта.')
+    } finally {
+      setSigningOut(false)
     }
-  }
-
-  function signOut() {
-    // Сессию очищаем уже на главной: иначе защита кабинета успевает перекинуть на страницу входа.
-    signingOut.current = true
-    navigate('/', { state: { notice: 'Вы вышли из демо-аккаунта.' } })
   }
 
   return (
@@ -72,7 +63,6 @@ export function SiteHeader() {
         </details>
 
         <div className="site-header__actions">
-          <RoleMenu currentRole={user?.role} onSelect={switchRole} onSignOut={signOut} />
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'}>
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
@@ -81,8 +71,12 @@ export function SiteHeader() {
               <Link className="button button--primary header-account__link" to={roleHomePath(user.role)}>
                 Кабинет <ArrowUpRight size={15} />
               </Link>
+              <button className="button button--secondary header-account__link" type="button" onClick={() => void signOut()} disabled={signingOut}>
+                <LogOut size={15} />{signingOut ? 'Выходим…' : 'Выйти'}
+              </button>
             </div>
-          ) : null}
+          ) : <Link className="button button--primary header-account__link" to="/login">Войти</Link>}
+          {error && <span className="form-message form-message--error" role="alert">{error}</span>}
         </div>
       </div>
     </header>

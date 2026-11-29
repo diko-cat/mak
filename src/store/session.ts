@@ -1,35 +1,57 @@
 import { useSyncExternalStore } from 'react'
-import type { User } from '../types'
+import { request } from '../api/request'
+import { ApiError, type User } from '../types'
 
-const SESSION_KEY = 'sana-clinic.session.v1'
-
-function readSession(): User | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY)
-    return raw ? (JSON.parse(raw) as User) : null
-  } catch {
-    window.localStorage.removeItem(SESSION_KEY)
-    return null
-  }
-}
-
-let currentSession = readSession()
+let currentSession: User | null = null
+let loading = true
+let loadError: string | null = null
+let initialization: Promise<void> | null = null
+let sessionRevision = 0
 const listeners = new Set<() => void>()
 
 function emitChange(): void {
   for (const listener of listeners) listener()
 }
 
+export function initializeSession(): Promise<void> {
+  if (initialization) return initialization
+  loading = true
+  loadError = null
+  emitChange()
+  const revision = sessionRevision
+  initialization = request<User>('GET', '/api/auth/session')
+    .then((user) => {
+      if (sessionRevision === revision) currentSession = user
+    })
+    .catch((error: unknown) => {
+      if (sessionRevision !== revision) return
+      if (error instanceof ApiError && error.code === 'UNAUTHORIZED') {
+        currentSession = null
+        return
+      }
+      loadError = error instanceof Error ? error.message : 'Не удалось проверить сессию.'
+    })
+    .finally(() => {
+      loading = false
+      initialization = null
+      emitChange()
+    })
+  return initialization
+}
+
 export function setSession(user: User): void {
+  sessionRevision += 1
   currentSession = user
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(user))
+  loadError = null
+  loading = false
   emitChange()
 }
 
 export function clearSession(): void {
+  sessionRevision += 1
   currentSession = null
-  window.localStorage.removeItem(SESSION_KEY)
+  loadError = null
+  loading = false
   emitChange()
 }
 
@@ -42,8 +64,24 @@ function getSnapshot(): User | null {
   return currentSession
 }
 
+function getLoadingSnapshot(): boolean {
+  return loading
+}
+
+function getErrorSnapshot(): string | null {
+  return loadError
+}
+
 export function useSession(): User | null {
   return useSyncExternalStore(subscribe, getSnapshot, () => null)
+}
+
+export function useSessionLoading(): boolean {
+  return useSyncExternalStore(subscribe, getLoadingSnapshot, () => true)
+}
+
+export function useSessionError(): string | null {
+  return useSyncExternalStore(subscribe, getErrorSnapshot, () => null)
 }
 
 export function getSession(): User | null {

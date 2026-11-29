@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, HeartPulse, ShieldCheck, Sparkles, Stethoscope, UserRound } from 'lucide-react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { getDemoCredentials, login } from '../../api'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { login } from '../../api'
 import { Button } from '../../components/ui'
 import { setSession } from '../../store/session'
 import type { LoginCredentials, Role } from '../../types'
 import { roleHomePath } from './SiteHeader'
-
-const roleOptions: { role: Role; title: string; detail: string; icon: typeof UserRound }[] = [
-  { role: 'patient', title: 'Пациент', detail: 'Запись и история здоровья', icon: HeartPulse },
-  { role: 'doctor', title: 'Врач', detail: 'Расписание и пациенты', icon: Stethoscope },
-  { role: 'admin', title: 'Администратор', detail: 'Управление клиникой', icon: ShieldCheck },
-]
 
 interface LoginPageState {
   message?: string
@@ -26,32 +20,19 @@ function roleFromPath(pathname = ''): Role | null {
 }
 
 export function LoginPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const roleParam = searchParams.get('role')
-  const role: Role = roleParam === 'doctor' || roleParam === 'admin' ? roleParam : 'patient'
   const location = useLocation()
   const navigate = useNavigate()
   const state = (location.state as LoginPageState | null) ?? null
-  const [credentials, setCredentials] = useState<LoginCredentials>({ email: '', password: '', role })
+  const [credentials, setCredentials] = useState<LoginCredentials>({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    setError('')
-    getDemoCredentials(role).then(setCredentials).catch(() => setCredentials({ email: '', password: '', role }))
-  }, [role])
-
-  function selectRole(nextRole: Role) {
-    setError('')
-    setSearchParams({ role: nextRole }, { state: state?.from ? { from: state.from } : null })
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setLoading(true)
     setError('')
     try {
-      const user = await login({ ...credentials, role })
+      const user = await login(credentials)
       setSession(user)
       const requestedPath = state?.from?.pathname
       const requestedRole = roleFromPath(requestedPath)
@@ -82,25 +63,15 @@ export function LoginPage() {
         </aside>
 
         <section className="login-card">
-          <div className="login-card__heading"><p className="eyebrow">ДЕМО-ДОСТУП</p><h2>Войти в кабинет</h2><p>Выберите роль, чтобы посмотреть сайт от её имени.</p></div>
+          <div className="login-card__heading"><p className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Войти в кабинет</h2><p>Введите данные учётной записи.</p></div>
           {state?.message && <div className="login-notice" role="status"><span><ShieldCheck size={18} /></span><p>{state.message}</p></div>}
-
-          <div className="role-picker" role="group" aria-label="Выберите роль">
-            {roleOptions.map(({ role: optionRole, title, detail, icon: Icon }) => (
-              <button className={`role-option ${role === optionRole ? 'role-option--active' : ''}`} type="button" key={optionRole} onClick={() => selectRole(optionRole)} aria-pressed={role === optionRole}>
-                <span className="role-option__icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{detail}</small></span><span className="role-option__radio" />
-              </button>
-            ))}
-          </div>
 
           <form className="login-form" onSubmit={submit}>
             <label className="form-field"><span>Email</span><input type="email" autoComplete="username" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label>
             <label className="form-field"><span>Пароль</span><input type="password" autoComplete="current-password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>
             {error && <p className="form-message form-message--error" role="alert">{error}</p>}
-            <Button className="login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти в демо-кабинет'} <ArrowRight size={17} /></Button>
+            <Button className="login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти'} <ArrowRight size={17} /></Button>
           </form>
-          <div className="demo-hint"><span><ShieldCheck size={15} /></span><p>Демо-данные хранятся только в этом браузере и не синхронизируются между устройствами. Демо-роли нужны для просмотра и не обеспечивают настоящую защиту доступа; формы и уведомления в клинику не отправляются. Для входа в выбранную роль можно нажать «Войти» сразу.</p></div>
-          <div className="login-card__footer"><span>Не нужно регистрироваться</span><span><UserRound size={14} /> Данные сохраняются только в этом браузере</span></div>
         </section>
       </div>
     </main>

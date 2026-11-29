@@ -18,7 +18,7 @@ const roles = [
 export function HomePage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const { clinic, doctors, services } = usePublicData()
+  const { clinic, doctors, services, error } = usePublicData()
   const [notice, setNotice] = useState('')
   const activePhysicians = doctors.filter(isPhysician)
   const hoursRange = workingRange(clinicWorkingHours(doctors))
@@ -47,6 +47,7 @@ export function HomePage() {
   return (
     <>
       {notice && <div className="notice-bar" role="status">{notice}<button type="button" onClick={() => setNotice('')} aria-label="Скрыть">×</button></div>}
+      {error && <div className="container"><p className="form-message form-message--error" role="alert">{error}</p></div>}
       <main id="top">
         <section className="hero-section">
           <div className="container hero-grid">
@@ -107,7 +108,7 @@ export function HomePage() {
             </div>
             <div className="access-roles">
               {roles.map(({ role, title, description, icon: Icon, tone }, index) => (
-                <Link className="access-role" key={role} to={`/login?role=${role}`}>
+                <Link className="access-role" key={role} to="/login">
                   <span className={`access-role__icon access-role__icon--${tone}`}><Icon size={18} /></span>
                   <span className="access-role__copy"><strong>{title}</strong><small>{description}</small></span>
                   <span className="access-role__number">{orderNumber(index)}</span>

@@ -41,7 +41,7 @@ function useNearestSlots(doctor: Doctor | undefined, durationMinutes: number) {
 
 export function DoctorPage() {
   const { id } = useParams()
-  const { doctors, services, loaded } = usePublicData()
+  const { doctors, services, loaded, error: dataError } = usePublicData()
   const doctor = doctors.find((entry) => entry.id === id)
   const doctorServices: Service[] = doctor ? services.filter((service) => service.specialty === doctor.specialty) : []
   const duration = doctorServices.length ? Math.min(...doctorServices.map((service) => service.durationMinutes)) : 30
@@ -50,6 +50,7 @@ export function DoctorPage() {
   const onlyServiceId = doctorServices.length === 1 ? doctorServices[0].id : undefined
 
   if (!loaded) return <main className="public-page section"><div className="container"><p className="loading-note">Загружаем карточку врача…</p></div></main>
+  if (dataError) return <main className="public-page section"><div className="container"><p className="form-message form-message--error" role="alert">{dataError}</p></div></main>
   if (!doctor) return <NotFoundPage title="Такого врача нет или он сейчас не принимает." />
 
   const absence = absenceUntil(doctor, toDateKey(new Date()))
@@ -95,7 +96,7 @@ export function DoctorPage() {
               <h2>Ближайшее свободное время</h2>
               {error && <p className="form-message form-message--error" role="alert">{error}</p>}
               {!error && slots === null && <p className="loading-note">Ищем свободное время…</p>}
-              {slots?.length === 0 && <p>В ближайшие {SEARCH_DAYS} дней свободного времени нет. На странице <Link to="/contacts">Контакты</Link> можно сохранить демо-заявку на обратный звонок; клиника её не получит.</p>}
+              {slots?.length === 0 && <p>В ближайшие {SEARCH_DAYS} дней свободного времени нет. Оставьте заявку на обратный звонок на странице <Link to="/contacts">Контакты</Link>.</p>}
               {slots && slots.length > 0 && (
                 <ul className="doctor-slots">
                   {slots.map((slot) => (

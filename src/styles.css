@@ -98,7 +98,6 @@ button { color: inherit; }
 .mobile-menu nav a { padding: 11px 12px; border-radius: 6px; color: var(--ink); font-size: 14px; font-weight: 650; }
 .mobile-menu nav a:hover { color: var(--green); background: var(--surface-alt); }
 .site-header__actions { display: flex; align-items: center; gap: 10px; }
-.demo-role-switcher { display: flex; align-items: center; gap: 7px; padding: 0 10px; height: 38px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--surface); }
 .theme-toggle { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); cursor: pointer; transition: border-color .2s, transform .2s; }
 .theme-toggle:hover { transform: rotate(-12deg); border-color: var(--green); }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 43px; padding: 0 17px; border: 1px solid transparent; border-radius: 7px; font-size: 15px; font-weight: 700; letter-spacing: .005em; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s; }
@@ -113,10 +112,8 @@ button { color: inherit; }
 .button--light { color: #173d31; background: #e2eddb; }
 .button--light:hover:not(:disabled) { background: #eff5e9; }
 .button--large { min-height: 51px; padding-inline: 21px; }
-.header-login { min-height: 38px; padding-inline: 13px; font-size: 15px; }
 .header-account { display: flex; align-items: center; gap: 9px; }
 .header-account__link { min-height: 38px; padding-inline: 13px; font-size: 15px; }
-.header-account__logout { padding: 5px 0; border: 0; color: var(--muted); background: transparent; font-size: 14px; cursor: pointer; }
 
 .hero-section { position: relative; overflow: hidden; padding: 64px 0 0; background: radial-gradient(ellipse at 67% 12%, color-mix(in srgb, #dfead6 45%, var(--page)) 0, transparent 34%), var(--page); }
 .hero-grid { display: grid; grid-template-columns: 1fr 1.03fr; align-items: center; gap: 34px; min-height: 440px; }
@@ -347,23 +344,8 @@ button { color: inherit; }
 .login-notice { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; padding: 11px 12px; border: 1px solid #d8e8d7; border-radius: 5px; color: #456d4d; background: #f1f7ed; }
 .login-notice > span { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #e0edda; }
 .login-notice p { margin: 2px 0 0; font-size: 13px; line-height: 1.55; }
-.role-picker { display: grid; gap: 7px; margin: 21px 0; }
-.role-option { display: grid; grid-template-columns: 37px 1fr 15px; align-items: center; gap: 10px; min-height: 58px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 5px; text-align: left; background: var(--surface); cursor: pointer; transition: border .2s, background .2s; }
-.role-option:hover { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); }
-.role-option--active { border-color: var(--green); background: color-mix(in srgb, var(--green-soft) 50%, var(--surface)); }
-.role-option__icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 9px; color: var(--green); background: var(--green-soft); }
-.role-option strong, .role-option small { display: block; }
-.role-option strong { color: var(--ink); font-size: 14px; }
-.role-option small { margin-top: 4px; color: var(--muted); font-size: 12px; }
-.role-option__radio { width: 12px; height: 12px; border: 1px solid var(--muted-light); border-radius: 50%; }
-.role-option--active .role-option__radio { border: 4px solid var(--green); }
 .login-form .form-field { margin-bottom: 12px; }
 .login-submit { margin-top: 7px; }
-.demo-hint { display: flex; gap: 8px; margin-top: 16px; padding: 11px 12px; border-radius: 5px; color: var(--muted); background: var(--surface-alt); }
-.demo-hint span { color: var(--green); }
-.demo-hint p { margin: 0; font-size: 12px; line-height: 1.6; }
-.login-card__footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; color: var(--muted-light); font-size: 11px; }
-.login-card__footer span:last-child { display: inline-flex; align-items: center; gap: 4px; }
 
 .role-landing { min-height: calc(100vh - 180px); padding: 69px 0 40px; background: radial-gradient(ellipse at 30% 0%, color-mix(in srgb, #e3eddf 35%, var(--page)) 0, transparent 45%), var(--page); }
 .role-landing__inner { display: grid; grid-template-columns: 1.3fr .7fr; gap: 22px; align-items: stretch; max-width: 1000px; }
@@ -439,11 +421,8 @@ button { color: inherit; }
 .site-nav a { position: relative; padding-block: 6px; font-size: 14px; white-space: nowrap; }
 .site-nav a::after { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; border-radius: 2px; background: var(--green); content: ""; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
 .site-nav a:hover::after { transform: scaleX(1); }
-.demo-role-switcher { height: 42px; padding-inline: 12px; }
 .theme-toggle { width: 42px; height: 42px; }
-.header-login, .header-account__link { min-height: 42px; padding-inline: 16px; font-size: 13px; }
-.header-account__logout { font-size: 13px; }
-.header-login__short { display: none; }
+.header-account__link { min-height: 42px; padding-inline: 16px; font-size: 13px; }
 
 .button { min-height: 46px; padding-inline: 20px; border-radius: 12px; }
 .button svg { transition: transform .2s ease; }
@@ -552,12 +531,7 @@ button { color: inherit; }
 .login-story__quote p { font-size: 17px; }
 .login-card { border-radius: 20px; box-shadow: var(--shadow-md); }
 .login-card__heading h2 { font-size: 30px; }
-.login-notice, .demo-hint { border-radius: 12px; }
-.role-option { grid-template-columns: 44px 1fr 18px; gap: 12px; min-height: 68px; padding: 10px 14px; border-radius: 14px; }
-.role-option__icon { width: 42px; height: 42px; border-radius: 12px; }
-.role-option strong { font-size: 15px; }
-.role-option__radio { width: 16px; height: 16px; }
-.role-option--active .role-option__radio { border-width: 5px; }
+.login-notice { border-radius: 12px; }
 .role-welcome-card, .role-side-card, .booking-aside, .booking-success-card { border-radius: 20px; box-shadow: var(--shadow-sm); }
 .slot-button { min-height: 44px; border-radius: 10px; }
 .booking-lead { max-width: 480px; }
@@ -569,9 +543,6 @@ button { color: inherit; }
   .site-nav { gap: 14px; }
   .site-nav a { font-size: 13px; }
   .brand__text > span { display: none; }
-  .demo-role-switcher { padding-inline: 8px; }
-  .demo-role-switcher svg { display: none; }
-  .header-account__logout { white-space: nowrap; }
   .hero-grid { min-height: 405px; gap: 22px; }
   .hero-art { min-height: 390px; }
   .hero-art__arch { height: 335px; }
@@ -635,16 +606,10 @@ button { color: inherit; }
   .brand__text { font-size: 18px; }
   .brand__text > span { font-size: 11px; }
   .site-header__actions { gap: 6px; }
-  .demo-role-switcher { display: none; }
   .mobile-menu summary { width: 34px; height: 34px; }
-  .demo-role-switcher { height: 34px; gap: 4px; padding-inline: 7px; }
-  .demo-role-switcher svg { width: 13px; }
   .theme-toggle { width: 34px; height: 34px; }
-  .header-login { min-height: 34px; padding-inline: 9px; gap: 3px; font-size: 13px; }
-  .header-login svg { width: 13px; }
   .header-account { gap: 5px; }
   .header-account__link { min-height: 34px; padding-inline: 8px; gap: 4px; font-size: 13px; }
-  .header-account__logout { display: none; }
   .hero-section { padding-top: 28px; }
   .hero-copy h1 { margin-top: 19px; font-size: clamp(43px, 12vw, 58px); }
   .hero-lead { font-size: 15px; }
@@ -727,27 +692,21 @@ button { color: inherit; }
   .brand { flex: 0 1 auto; min-width: 0; }
   .brand__text > span { display: none; }
   .site-header__actions { flex: 0 1 auto; min-width: 0; gap: 6px; }
-  .demo-role-switcher { flex: 0 1 auto; min-width: 0; height: 40px; padding-inline: 8px 4px; }
-  .demo-role-switcher svg { display: none; }
   .theme-toggle { flex: 0 0 auto; width: 40px; height: 40px; }
-  .header-login, .header-account__link { flex: 0 0 auto; min-height: 40px; padding-inline: 12px; }
-  .header-login svg, .header-account__link svg { display: none; }
-  .header-login__full { display: none; }
-  .header-login__short { display: inline; }
+  .header-account__link { flex: 0 0 auto; min-height: 40px; padding-inline: 12px; }
+  .header-account__link svg { display: none; }
   .hero-copy h1 { font-size: clamp(38px, 11.4vw, 50px); overflow-wrap: anywhere; }
   .access-panel { width: 100%; padding-inline: 16px; }
 }
 @media (max-width: 370px) {
   .brand__text { font-size: 17px; }
   .site-header__actions { gap: 4px; }
-  .demo-role-switcher { padding-inline: 6px 2px; }
-  .header-login, .header-account__link { padding-inline: 10px; }
+  .header-account__link { padding-inline: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
-
 /* Отдельные публичные страницы и навигация */
 .public-page { flex: 1; }
 .section--contact.section--page { padding-top: 70px; }
@@ -824,37 +783,3 @@ button.footer-top-link { padding: 0; border: 0; background: transparent; cursor:
 .booking-toast div { display: flex; gap: 8px; }
 .booking-toast a, .booking-toast button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); background: transparent; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .booking-toast a { color: var(--surface); background: var(--green); border-color: var(--green); }
-
-/* Меню «Войти как…» */
-.role-menu { position: relative; }
-.demo-role-switcher { color: var(--ink); font: inherit; font-size: 14px; font-weight: 650; white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s; }
-.demo-role-switcher:hover, .demo-role-switcher[aria-expanded="true"] { border-color: var(--green); background: var(--surface-alt); }
-.demo-role-switcher > svg:first-child { color: var(--green); }
-.role-menu__chevron { color: var(--muted); transition: transform .2s ease; }
-.demo-role-switcher[aria-expanded="true"] .role-menu__chevron { transform: rotate(180deg); }
-.role-menu__list { position: absolute; z-index: 50; top: calc(100% + 10px); right: 0; display: grid; gap: 2px; width: 280px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--surface); box-shadow: var(--shadow-lg); animation: role-menu-in .16s ease-out; }
-@keyframes role-menu-in { from { opacity: 0; transform: translateY(-4px); } }
-.role-menu__hint { margin: 2px 8px 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
-.role-menu__item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 8px; border: 0; border-radius: 10px; color: var(--ink); background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.role-menu__item:hover:not(:disabled), .role-menu__item:focus-visible { outline: none; background: var(--surface-alt); }
-.role-menu__item:disabled { cursor: default; background: var(--green-soft); }
-.role-menu__icon { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: var(--green); background: var(--green-soft); }
-.role-menu__item:disabled .role-menu__icon { background: var(--surface); }
-.role-menu__copy { display: grid; gap: 2px; min-width: 0; }
-.role-menu__copy strong { color: var(--ink-strong); font-size: 14px; font-weight: 700; }
-.role-menu__copy small { color: var(--muted); font-size: 12px; }
-.role-menu__check { margin-left: auto; color: var(--green); }
-@media (prefers-reduced-motion: reduce) { .role-menu__list { animation: none; } }
-.role-menu__item--logout { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
-.role-menu__label { overflow: hidden; text-overflow: ellipsis; }
-/* «Войти как…» — единственный вход в шапке, поэтому виден и на телефоне. */
-@media (max-width: 540px) {
-  .demo-role-switcher { display: flex; max-width: 150px; height: 34px; padding-inline: 10px; font-size: 13px; }
-  .demo-role-switcher > svg:first-child { display: none; }
-  .role-menu__list { position: fixed; top: 64px; right: 12px; left: 12px; width: auto; }
-}
-.role-menu__label--short { display: none; }
-@media (max-width: 540px) {
-  .role-menu__label:has(+ .role-menu__label--short) { display: none; }
-  .role-menu__label--short { display: inline; }
-}
