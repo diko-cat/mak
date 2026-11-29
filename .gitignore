@@ -6,3 +6,12 @@ dist/
 
 # graphify
 graphify-out/
+
+.vercel
+
+# Сервер: секреты, локальная база PGlite, сборка
+.env
+.env.*
+!.env.example
+server/.data/
+server/dist/
