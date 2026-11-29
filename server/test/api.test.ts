@@ -60,6 +60,17 @@ describe('формат ошибок', () => {
     assert.equal(badId.json().error.code, 'VALIDATION_ERROR')
   })
 
+  test('пустое тело с заголовком JSON принимается, битый JSON — нет', async () => {
+    const created = (await send('POST', '/api/services', { name: 'Пустое тело', category: 'Тест', price: 1, durationMinutes: 30 }, cookies.admin)).json()
+    const removed = await ctx.app.inject({ method: 'DELETE', url: `/api/services/${created.id}`, headers: { cookie: cookies.admin, 'content-type': 'application/json' } })
+    assert.equal(removed.statusCode, 200)
+    assert.equal(removed.json().status, 'deleted')
+    const broken = await ctx.app.inject({ method: 'POST', url: '/api/call-requests', payload: '{"name":', headers: { 'content-type': 'application/json' } })
+    assert.equal(broken.statusCode, 400)
+    const poisoned = await ctx.app.inject({ method: 'POST', url: '/api/call-requests', payload: '{"__proto__":{"x":1},"name":"Аня","phone":"+7 701 000 00 09"}', headers: { 'content-type': 'application/json' } })
+    assert.equal(poisoned.statusCode, 400)
+  })
+
   test('text/plain не принимается', async () => {
     const response = await ctx.app.inject({ method: 'POST', url: '/api/call-requests', payload: 'name=x', headers: { 'content-type': 'text/plain' } })
     assert.equal(response.statusCode, 415)

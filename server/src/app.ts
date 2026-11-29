@@ -36,6 +36,19 @@ export async function buildApp({ config, db, extraRoutes = [] }: BuildAppOptions
   // Принимаем только JSON: text/plain позволял бы «простые» кросс-доменные POST без preflight.
   app.removeContentTypeParser('text/plain')
 
+  // Пустое тело с Content-Type: application/json (выход, отметка прихода, DELETE) — это «тела нет»,
+  // а не ошибка. Непустое тело разбирает стандартный парсер Fastify с защитой от __proto__.
+  const defaultJsonParser = app.getDefaultJsonParser('error', 'error')
+  app.removeContentTypeParser('application/json')
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
+    const text = String(body)
+    if (text.trim() === '') {
+      done(null, undefined)
+      return
+    }
+    defaultJsonParser(request, text, done)
+  })
+
   await app.register(cookie)
   await app.register(rateLimit, { global: false })
   registerErrorHandling(app)
