@@ -1,4 +1,4 @@
-import { buildApp } from './app.js'
+import { buildApp } from './application.js'
 import { ConfigError, loadConfig, loadDotEnv } from './config.js'
 import { createDb } from './db/client.js'
 import { migrate } from './db/migrate.js'
