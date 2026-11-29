@@ -8,6 +8,6 @@ const db = await createDb(config.databaseUrl)
 const app = Fastify(fastifyOptions(config))
 await configureApp(app, { config, db })
 
-// Vercel invokes the exported Fastify instance per request. The standalone
-// listener stays in cli.ts and is not a Vercel-detectable entrypoint.
+// Vercel's API function dispatches requests through Fastify.inject(), so this
+// module must only configure the app and must not bind a network listener.
 export default app

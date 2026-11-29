@@ -55,7 +55,7 @@ npm test                      # тесты на встроенной базе PG
 
 Общие точки, которые меняются только по договорённости:
 
-- `server/src/app.ts` — Vercel Fastify entrypoint с default export; `server/src/application.ts` собирает приложение и регистрирует маршруты. Изменения общего списка маршрутов согласуются.
+- `server/src/app.ts` конфигурирует Fastify, `server/src/application.ts` регистрирует маршруты, а `server/api/handler.ts` принимает Vercel Web Requests и передаёт их в Fastify через `inject()` без открытия listener. `server/vercel.json` отключает автоматический Fastify preset и направляет `/api/*` в этот адаптер. Изменения общего списка маршрутов согласуются.
 - `server/migrations/` — новые изменения схемы только **новым** файлом `0002_….sql`; применённые миграции не правим.
 - `server/src/auth/permissions.ts` — копия `src/auth/permissions.ts`. Меняем обе вместе.
 - `server/src/http/auth-context.ts` — чтение сессии из cookie (уже готово, нужно для защиты данных). Выдачу сессий делает Человек 2.
@@ -189,7 +189,7 @@ npm test                      # тесты на встроенной базе PG
 
 ## Публикация
 
-- Фронтенд Vercel-проект `mak-th9h` использует корень репозитория. API-проект `mak-e3un` использует корень `server` и пресет Fastify. Отдельного демо-развёртывания не обнаружено.
+- Фронтенд Vercel-проект `mak-th9h` использует корень репозитория. API-проект `mak-e3un` использует корень `server` и стандартные Vercel Functions, настроенные в `server/vercel.json`; адаптер `server/api/handler.ts` передаёт запросы Fastify через `inject()`. Отдельного демо-развёртывания не обнаружено.
 - Корневой `vercel.ts` проксирует `/api/*` на API-превью с тем же Git ref; в Production использует `https://mak-e3un.vercel.app`. Остальные SPA-маршруты ведут на `index.html`. Это сохраняет cookie-сессию same-origin для браузера.
 - Для локальной разработки Vite проксирует `/api` на `http://127.0.0.1:3000`.
 - API-проекту нужны `NODE_ENV=production`, `DATABASE_URL` (настоящий PostgreSQL), `CLINIC_TIMEZONE=Asia/Almaty` и `TRUST_PROXY=true` в соответствующих окружениях Preview и Production. Без `DATABASE_URL` приложение завершает запуск с ошибкой; PGlite в production запрещён.

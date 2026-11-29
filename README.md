@@ -44,7 +44,7 @@ npm test
 
 ## Публикация на Vercel
 
-Фронтенд и API развёртываются отдельными Vercel-проектами: `mak-th9h` использует корень репозитория, `mak-e3un` — папку `server` и пресет Fastify. `vercel.ts` проксирует `/api/*` на API-превью той же Git-ветки; в Production запросы идут на `https://mak-e3un.vercel.app`. Браузер обращается к API через домен фронтенда, поэтому cookie сессии остаётся same-origin.
+Фронтенд и API развёртываются отдельными Vercel-проектами: `mak-th9h` использует корень репозитория, `mak-e3un` — папку `server`. `server/vercel.json` выбирает стандартные Vercel Functions и направляет `/api/*` в адаптер `server/api/handler.ts`, который вызывает Fastify через `inject()` без сетевого listener. Корневой `vercel.ts` проксирует `/api/*` на API-превью той же Git-ветки; в Production запросы идут на `https://mak-e3un.vercel.app`. Браузер обращается к API через домен фронтенда, поэтому cookie сессии остаётся same-origin.
 
 В проекте API для Preview и Production задайте `NODE_ENV=production`, `DATABASE_URL` с PostgreSQL, `CLINIC_TIMEZONE=Asia/Almaty` и `TRUST_PROXY=true`. Без настоящего `DATABASE_URL` сервер не запускается; локальный PGlite для Vercel запрещён. Секреты добавляйте только в Environment Variables Vercel, не в Git.
 
