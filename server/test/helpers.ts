@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
-import { buildApp } from '../src/app.js'
+import { buildApp } from '../src/application.js'
 import { loadConfig, type Config } from '../src/config.js'
 import { createDb, type Db } from '../src/db/client.js'
 import { assertSeedAllowed, seedDevData } from '../src/db/dev-fixtures.js'

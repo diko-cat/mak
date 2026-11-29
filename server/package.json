@@ -8,12 +8,13 @@
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:migrate": "tsx src/db/migrate-cli.ts",
     "db:migrate:prod": "node dist/db/migrate-cli.js",
     "db:seed:dev": "tsx src/db/seed-dev.ts",
+    "user:create-admin": "node dist/auth/create-admin-cli.js",
     "test": "node --import tsx --test \"test/**/*.test.ts\""
   },
   "dependencies": {

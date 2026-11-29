@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { request } from '../api/request'
 import { ApiError, type User } from '../types'
+import { clearSeenIds } from './seenIds'
 
 let currentSession: User | null = null
 let loading = true
@@ -21,11 +22,15 @@ export function initializeSession(): Promise<void> {
   const revision = sessionRevision
   initialization = request<User>('GET', '/api/auth/session')
     .then((user) => {
-      if (sessionRevision === revision) currentSession = user
+      if (sessionRevision === revision) {
+        if (currentSession?.id !== user.id) clearSeenIds()
+        currentSession = user
+      }
     })
     .catch((error: unknown) => {
       if (sessionRevision !== revision) return
       if (error instanceof ApiError && error.code === 'UNAUTHORIZED') {
+        clearSeenIds()
         currentSession = null
         return
       }
@@ -41,6 +46,7 @@ export function initializeSession(): Promise<void> {
 
 export function setSession(user: User): void {
   sessionRevision += 1
+  if (currentSession?.id !== user.id) clearSeenIds()
   currentSession = user
   loadError = null
   loading = false
@@ -49,6 +55,7 @@ export function setSession(user: User): void {
 
 export function clearSession(): void {
   sessionRevision += 1
+  clearSeenIds()
   currentSession = null
   loadError = null
   loading = false

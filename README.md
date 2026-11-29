@@ -44,7 +44,11 @@ npm test
 
 ## Публикация на Vercel
 
-Используется один Vercel-проект `mak`, отдельного демо-развёртывания нет. В `vercel.json` API проксируется первым правилом. Перед публикацией замените `https://<адрес-сервера>` на реальный HTTPS-адрес развернутого API-сервера. Серверу также потребуется конфигурация доверия к прокси (`TRUST_PROXY=true`); секреты задаются в окружении хостинга.
+Фронтенд и API развёртываются отдельными Vercel-проектами: `mak-th9h` использует корень репозитория, `mak-e3un` — папку `server` и пресет Fastify. `vercel.ts` проксирует `/api/*` на API-превью той же Git-ветки; в Production запросы идут на `https://mak-e3un.vercel.app`. Браузер обращается к API через домен фронтенда, поэтому cookie сессии остаётся same-origin.
+
+В проекте API для Preview и Production задайте `NODE_ENV=production`, `DATABASE_URL` с PostgreSQL, `CLINIC_TIMEZONE=Asia/Almaty` и `TRUST_PROXY=true`. Без настоящего `DATABASE_URL` сервер не запускается; локальный PGlite для Vercel запрещён. Секреты добавляйте только в Environment Variables Vercel, не в Git.
+
+После подключения базы один раз примените миграции из `server/`: `npm ci`, `npm run build`, затем `npm run db:migrate:prod` с production `DATABASE_URL`. Production не заполняется демо-сидом. Создайте первого администратора командой `npm run user:create-admin` с `NODE_ENV=production` и параметрами `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` либо через интерактивный терминал; затем заполните запись клиники отдельно.
 
 ## Страницы
 

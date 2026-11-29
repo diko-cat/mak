@@ -1,36 +1,22 @@
 /**
  * Пометки «просмотрено» для значков «новое» в кабинете пациента.
- * Это состояние интерфейса, а не данные клиники.
+ * Хранятся только в памяти вкладки и очищаются при выходе из аккаунта.
  */
-const SEEN_KEY_PREFIX = 'sana-clinic.seen.'
-const keyFor = (patientId: string, category: string) => `${SEEN_KEY_PREFIX}${patientId}.${category}`
-
-function parseIds(raw: string | null): string[] {
-  if (!raw) return []
-  try {
-    const value: unknown = JSON.parse(raw)
-    return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
-  } catch {
-    return []
-  }
-}
+const seenByPatient = new Map<string, Set<string>>()
+const keyFor = (patientId: string, category: string) => `${patientId}.${category}`
 
 export function readSeenIds(patientId: string, category: string): Set<string> {
-  if (typeof window === 'undefined') return new Set()
-  try {
-    return new Set(parseIds(window.localStorage.getItem(keyFor(patientId, category))))
-  } catch {
-    return new Set()
-  }
+  return new Set(seenByPatient.get(keyFor(patientId, category)) ?? [])
 }
 
 export function markSeenIds(patientId: string, category: string, ids: string[]): void {
-  if (typeof window === 'undefined' || ids.length === 0) return
-  try {
-    const seen = readSeenIds(patientId, category)
-    ids.forEach((id) => seen.add(id))
-    window.localStorage.setItem(keyFor(patientId, category), JSON.stringify([...seen]))
-  } catch {
-    // Кабинет остаётся рабочим, даже если хранилище браузера недоступно.
-  }
+  if (ids.length === 0) return
+  const key = keyFor(patientId, category)
+  const seen = seenByPatient.get(key) ?? new Set<string>()
+  ids.forEach((id) => seen.add(id))
+  seenByPatient.set(key, seen)
+}
+
+export function clearSeenIds(): void {
+  seenByPatient.clear()
 }
