@@ -8,6 +8,8 @@ const db = await createDb(config.databaseUrl)
 const app = Fastify(fastifyOptions(config))
 await configureApp(app, { config, db })
 
-// Vercel's Node backend runtime invokes the exported app for each request.
-// Keep listen() in index.ts for the standalone server, not this function entrypoint.
+// Vercel detects this as the Fastify function entrypoint. The local CLI lives
+// in cli.ts so Vercel cannot accidentally select the standalone listener.
+void app.listen({ port: config.port })
+
 export default app

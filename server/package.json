@@ -7,9 +7,9 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch src/cli.ts",
     "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json",
-    "start": "node dist/index.js",
+    "start": "node dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:migrate": "tsx src/db/migrate-cli.ts",
     "db:migrate:prod": "node dist/db/migrate-cli.js",

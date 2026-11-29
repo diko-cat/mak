@@ -47,7 +47,7 @@ npm test                      # тесты на встроенной базе PG
 
 | Область | Файлы | Владелец |
 | --- | --- | --- |
-| Каркас сервера, конфиг, БД, миграции, сид | `server/src/{app,config,index}.ts`, `server/src/db/*`, `server/migrations/*` | Человек 1 |
+| Каркас сервера, конфиг, БД, миграции, сид | `server/src/{app,config,cli}.ts`, `server/src/db/*`, `server/migrations/*` | Человек 1 |
 | Модели и чтение данных; CRUD врачей, услуг, графика, анализов, заявок | `server/src/models/*`, `server/src/routes/*` (кроме новых файлов Человека 2) | Человек 1 |
 | Вход, выход, сессии, хеширование паролей | новый `server/src/routes/auth.ts`, `server/src/auth/password.ts` | Человек 2 |
 | Правила записи: слоты, создание, подтверждение, отмена, перенос, приход, завершение, заключения, смена врача, история | новые `server/src/routes/booking.ts`, `server/src/routes/presence.ts`, `server/src/domain/booking.ts` | Человек 2 |
