@@ -11,9 +11,12 @@ import pg from 'pg'
 const { Pool } = pg
 
 // ─── Config ──────────────────────────────────────────────────────────────────
-const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://neondb_owner:npg_5l4LPZmQBpSb@ep-lingering-art-bbjo11tn.c-15.us-east-1.aws.neon.tech/neondb?sslmode=require'
+const DATABASE_URL = process.env.DATABASE_URL
 const TIME_ZONE    = process.env.CLINIC_TIMEZONE ?? 'Asia/Almaty'
-const PASSWORD     = process.env.DEV_SEED_PASSWORD ?? 'SanaClinic2026!'
+const PASSWORD = process.env.DEV_SEED_PASSWORD
+
+if (!DATABASE_URL) throw new Error('Задайте DATABASE_URL в окружении; реквизиты базы нельзя хранить в исходном коде.')
+if (!PASSWORD) throw new Error('Задайте DEV_SEED_PASSWORD в окружении перед запуском сида.')
 
 const pool = new Pool({ connectionString: DATABASE_URL, max: 5 })
 const query = async (sql: string, params: unknown[] = []) => {
