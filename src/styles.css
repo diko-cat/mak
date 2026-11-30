@@ -184,8 +184,7 @@ button { color: inherit; }
 .eyebrow { margin: 0; color: var(--green); font-size: 13px; font-weight: 800; letter-spacing: .15em; line-height: 1.5; }
 .about-number { display: flex; align-items: flex-start; gap: 8px; margin-top: 39px; color: var(--green); font-size: 56px; font-weight: 430; letter-spacing: -.09em; line-height: .85; }
 .about-number span { padding-top: 7px; color: var(--muted); font-family: Georgia, serif; font-size: 15px; font-style: italic; letter-spacing: 0; line-height: 1.2; }
-.about-aside__line { width: 41px; height: 1px; margin-top: 24px; background: var(--green); }
-.about-aside > p:last-child { max-width: 143px; margin-top: 16px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.about-aside > p:last-child { max-width: 143px; margin-top: 24px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .section-heading :is(h1, h2) { margin: 8px 0 11px; color: var(--ink-strong); font-size: clamp(31px, 3.4vw, 43px); font-weight: 550; letter-spacing: -.06em; line-height: 1.07; }
 .section-heading :is(h1, h2) em, .access-intro h2 em, .contact-copy :is(h1, h2) em { color: var(--green); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 .section-heading__description { max-width: 580px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
@@ -602,7 +601,7 @@ button { color: inherit; }
   .about-aside { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
   .about-number { margin: 0; font-size: 42px; }
   .about-number span { font-size: 15px; }
-  .about-aside__line, .about-aside > p:last-child { display: none; }
+  .about-aside > p:last-child { display: none; }
   .principles-grid { margin-top: 25px; }
   .services-layout { grid-template-columns: 1fr; }
   .services-intro-card { min-height: 255px; }

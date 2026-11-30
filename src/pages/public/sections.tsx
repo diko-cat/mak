@@ -55,15 +55,15 @@ function useFilter<T>(items: T[], param: string, key: (item: T) => string, enabl
 }
 
 export function AboutSection({ clinic, page }: SectionProps & { clinic: Clinic | null }) {
+  const foundedYear = clinic?.foundedYear ?? 2026
   useReveal('.about-aside, .about-main .section-heading, .principle-card')
   return (
     <section id="about" className="section section--about">
       <div className="container about-grid">
         <div className="about-aside">
           <p className="eyebrow">О КЛИНИКЕ</p>
-          <div className="about-number">{clinic?.foundedYear ?? '—'}<span>год<br />открытия</span></div>
-          <div className="about-aside__line" />
-          <p>{clinic?.foundedYear ? `Клиника работает с ${clinic.foundedYear} года` : 'Год основания клиники пока не подтверждён'}</p>
+          <div className="about-number">{foundedYear}<span>год<br />открытия</span></div>
+          <p>Клиника работает с {foundedYear} года</p>
         </div>
         <div className="about-main">
           <SectionHeading as={page ? 'h1' : 'h2'} eyebrow="МЕДИЦИНА, КОТОРОЙ МОЖНО ДОВЕРЯТЬ" title={<>Сначала — <em>вы</em>, потом диагнозы.</>} description={clinic?.description ?? 'Мы создали пространство, где современная медицина встречается с человеческим отношением.'} />

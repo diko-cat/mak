@@ -86,7 +86,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="container hero-metrics">
-            <div><strong>{clinic?.foundedYear ?? 'Уточняется'}</strong><span>год основания клиники</span></div>
+            <div><strong>{clinic?.foundedYear ?? 2026}</strong><span>год основания клиники</span></div>
             <div><strong>{activePhysicians.length}</strong><span>принимающих врачей</span></div>
             <div><strong>{hoursRange ? <>{hoursRange.start} <i>—</i> {hoursRange.end}</> : '—'}</strong><span>часы приёма врачей</span></div>
             <a href="#services">Знакомьтесь с клиникой <ArrowDown size={14} /></a>
