@@ -1,8 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci && cd server && npm ci --omit=dev",
+  "installCommand": "npm ci",
   "functions": {
-    "api/**/*.ts": { "maxDuration": 30 }
+    "api/**/*.ts": {
+      "maxDuration": 30,
+      "installCommand": "if [ -d server ]; then npm ci --prefix server --omit=dev; elif [ -d ../server ]; then npm ci --prefix ../server --omit=dev; else echo 'server package directory not found' >&2; exit 1; fi"
+    }
   },
   "rewrites": [
     { "source": "/about", "destination": "/index.html" },
