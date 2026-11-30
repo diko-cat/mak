@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm ci && npm --prefix server ci --omit=dev",
+  "installCommand": "npm ci && cd server && npm ci --omit=dev",
   "functions": {
     "api/**/*.ts": { "maxDuration": 30 }
   },
