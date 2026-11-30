@@ -11,7 +11,7 @@ npm install
 cp .env.example .env          # значения для локальной разработки
 npm run db:seed:dev           # миграции + тестовые данные (только локально)
 npm run dev                   # http://127.0.0.1:3000/api/health
-npm test                      # 35 тестов на встроенной базе
+npm test                      # тесты на встроенной базе
 ```
 
 Без установленного PostgreSQL локально работает **PGlite** — настоящий PostgreSQL, собранный в WASM, данные в `server/.data/dev`. Для обычного PostgreSQL задайте `DATABASE_URL=postgres://…`.
@@ -23,6 +23,7 @@ npm test                      # 35 тестов на встроенной баз
 | `npm run db:seed:dev [-- --reset]` | тестовые данные; `--reset` очищает базу перед загрузкой |
 | `npm run build` → `npm start` | production-сборка в `server/dist` и запуск |
 | `npm run db:migrate:prod` | миграции в production (после `build`, отдельным шагом перед стартом) |
+| `npm run user:create-admin` | создать первого production-администратора после `build` и миграций |
 | `npm run typecheck`, `npm test` | проверка типов и тесты |
 
 ## Переменные окружения
@@ -39,6 +40,8 @@ npm test                      # 35 тестов на встроенной баз
 | `LOG_LEVEL` | `info` | уровень логов pino |
 | `MIGRATE_ON_START` | dev `true`, prod `false` | применять миграции при старте |
 | `DEV_SEED_PASSWORD` | случайный | пароль тестовых аккаунтов сида, минимум 10 символов |
+
+Для `npm run user:create-admin` можно задать `ADMIN_NAME`, `ADMIN_EMAIL` и `ADMIN_PASSWORD`. Если переменной нет, команда запросит значение в терминале; пароль вводится скрыто. Значений по умолчанию нет, пароль должен быть не короче 12 символов.
 
 Секреты — только в переменных окружения хостинга или в `server/.env` (он в `.gitignore`). В репозитории лежит лишь `server/.env.example` без настоящих значений.
 
@@ -59,22 +62,23 @@ npm test                      # 35 тестов на встроенной баз
 - `server/src/auth/permissions.ts` — копия `src/auth/permissions.ts`. Меняем обе вместе.
 - `server/src/http/auth-context.ts` — чтение сессии из cookie (уже готово, нужно для защиты данных). Выдачу сессий делает Человек 2.
 
-## Авторизация (предложение)
+## Авторизация
 
 - Серверная сессия в httpOnly cookie, **без** токенов в `localStorage`.
-- Cookie `sana_session`: случайный токен 32 байта (base64url); атрибуты `HttpOnly; SameSite=Lax; Path=/; Secure` (в production); срок, например, 12 часов со скользящим продлением — на усмотрение Человека 2.
+- Cookie `sana_session`: случайный токен 32 байта (base64url); атрибуты `HttpOnly; SameSite=Lax; Path=/; Secure` (в production); срок действия 12 часов.
 - В базе (`sessions`) хранится только SHA-256 токена (`hashSessionToken` в `auth-context.ts`), поэтому утечка таблицы не даёт войти.
 - Пароли: `users.password_hash`, формат `scrypt$N$r$p$соль$хеш` (`server/src/auth/password.ts`, уже есть и покрыт тестом). Человек 2 может заменить на argon2: формат хранит алгоритм, старые хеши проверяются по префиксу.
 - Сервер принимает только `application/json`: вместе с `SameSite=Lax` это закрывает CSRF через формы с чужих сайтов.
 - Отключённый пользователь (`users.disabled_at`) и просроченная сессия → `401`.
+- Для входа действует ограничение 10 попыток в минуту на IP.
 
 Маршруты, которые добавляет Человек 2:
 
-| Маршрут | Тело / ответ |
-| --- | --- |
-| `POST /api/auth/login` | `{ email, password }` → `User` + `Set-Cookie`; ошибка `401 INVALID_CREDENTIALS`. Параметра `role` больше нет |
-| `POST /api/auth/logout` | удаляет сессию, `204` |
-| `GET /api/auth/session` | текущий `User` или `401 UNAUTHORIZED` |
+| Маршрут | Тело / ответ | Статус |
+| --- | --- | --- |
+| `POST /api/auth/login` | `{ email, password }` → `User` + `Set-Cookie`; ошибка `401 INVALID_CREDENTIALS`. Параметра `role` больше нет | готово |
+| `POST /api/auth/logout` | удаляет сессию, `204` | готово |
+| `GET /api/auth/session` | текущий `User` или `401 UNAUTHORIZED` | готово |
 
 `User` — как во фронтенде: `{ id, name, email, role, patientId?, doctorId? }`.
 
@@ -139,23 +143,23 @@ npm test                      # 35 тестов на встроенной баз
 | `createService`, `updateService` | `POST /services` → `201`, `PATCH /services/:id` | админ | готово |
 | `deleteService` | `DELETE /services/:id` → `{ status: 'deleted' \| 'archived' }` | админ | готово |
 
-### Правила записи — Человек 2 (предлагаемые адреса)
+### Правила записи — Человек 2
 
-| Функция `src/api` | Запрос |
-| --- | --- |
-| `getDaySlots` | `GET /doctors/:id/slots?date&durationMinutes&ignoreAppointmentId&patientId` → `DaySlot[]` |
-| `getCalendarAvailability` | `GET /doctors/:id/availability?dates=2026-12-01,2026-12-02&durationMinutes&ignoreAppointmentId&patientId` → `{ [date]: number }` |
-| `getAvailableSlots` | на клиенте из `slots` |
-| `createAppointment` | `POST /appointments` `{ patientId, doctorId, serviceId, startsAt, note }` → `201` |
-| `updateAppointmentStatus` | `POST /appointments/:id/confirm`, `/cancel` `{ reason? }`, `/no-show` `{ reason? }` |
-| `rescheduleAppointment` | `POST /appointments/:id/reschedule` `{ startsAt, doctorId?, reason? }` |
-| `markPatientArrived` | `POST /appointments/:id/arrival` |
-| `completeAppointment` | `POST /appointments/:id/complete` `{ diagnosis, recommendations }` → `{ appointment, conclusion }` |
-| `createConclusion` | `POST /conclusions` |
-| `getAppointmentEvents` | `GET /appointment-events?appointmentId` |
-| `markDoctorArrival`, `getMyArrival` | `POST /presence/me`, `GET /presence/me?date` |
-| `clearDoctorArrival` | `POST /presence/clear` `{ doctorId?, reason? }` |
-| `getDoctorArrivals`, `getPresenceEvents` | `GET /presence?date`, `GET /presence/events?date` |
+| Функция `src/api` | Запрос | Статус |
+| --- | --- | --- |
+| `getDaySlots` | `GET /doctors/:id/slots?date&durationMinutes&ignoreAppointmentId&patientId` → `DaySlot[]` | готово |
+| `getCalendarAvailability` | `GET /doctors/:id/availability?dates=2026-12-01,2026-12-02&durationMinutes&ignoreAppointmentId&patientId` → `{ [date]: number }` | готово |
+| `getAvailableSlots` | на клиенте из `slots` | готово |
+| `createAppointment` | `POST /appointments` `{ patientId, doctorId, serviceId, startsAt, note }` → `201` | готово |
+| `updateAppointmentStatus` | `POST /appointments/:id/confirm`, `/cancel` `{ reason? }`, `/no-show` `{ reason? }` | готово |
+| `rescheduleAppointment` | `POST /appointments/:id/reschedule` `{ startsAt, doctorId?, reason? }` | готово |
+| `markPatientArrived` | `POST /appointments/:id/arrival` | готово |
+| `completeAppointment` | `POST /appointments/:id/complete` `{ diagnosis, recommendations }` → `{ appointment, conclusion }` | готово |
+| `createConclusion` | `POST /conclusions` | готово |
+| `getAppointmentEvents` | `GET /appointment-events?appointmentId` | готово |
+| `markDoctorArrival`, `getMyArrival` | `POST /presence/me`, `GET /presence/me?date` | готово |
+| `clearDoctorArrival` | `POST /presence/clear` `{ doctorId?, reason? }` | готово |
+| `getDoctorArrivals`, `getPresenceEvents` | `GET /presence?date`, `GET /presence/events?date` | готово |
 
 Готовые помощники для этих маршрутов: `getAppointment(tx, id, { forUpdate: true })` и `toAppointment` в `models/appointments.ts`, `fitsWorkingHours`/`intervalFor` в `domain/schedule.ts`, `zonedToUtc`/`zonedParts`/`todayKey` в `domain/time.ts`, транзакция `db.transaction(async (tx) => …)`.
 
@@ -192,13 +196,11 @@ npm test                      # 35 тестов на встроенной баз
 - Чтобы cookie сессии работала без CORS, фронтенд и API должны быть на одном домене. Предложение для Человека 3:
   - в `vercel.json` **первым** правилом `{ "source": "/api/:path*", "destination": "https://<адрес-сервера>/api/:path*" }`;
   - в `vite.config.ts` для разработки `server: { proxy: { '/api': 'http://127.0.0.1:3000' } }`.
-- Первичное наполнение production (данные клиники, первый администратор) — не сидом. Нужна отдельная команда создания администратора (Человек 2) и заполнение `clinic` (SQL или будущая админ-форма).
+- Первичное наполнение production выполняется отдельно от сида: первый администратор создаётся `npm run user:create-admin`; данные клиники заполняются SQL или будущей админ-формой.
 
 ## Ограничения и что осталось
 
-- Вход, выход и правила записи (раздел «Человек 2») ещё не реализованы, поэтому кабинеты пока могут только читать данные и выполнять действия администратора, анализы и заявки.
 - Нет регистрации пациентов и формы редактирования клиники: в демо их тоже не было.
-- Нет команды создания первого администратора в production (Человек 2).
 - Обновление экранов между вкладками в реальном времени (как `storage`-событие в демо) не сделано: экраны перечитывают данные после своих действий. При необходимости — отдельная задача (SSE).
 - Ограничение частоты заявок хранится в памяти процесса: при нескольких экземплярах сервера нужен общий Redis.
 - Тесты идут на PGlite. Перед публикацией стоит прогнать их на настоящем PostgreSQL той же версии, что в production: `TEST_DATABASE_URL=postgres://…@localhost/mak_test npm test` (эта база очищается).
