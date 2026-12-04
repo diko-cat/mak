@@ -102,4 +102,29 @@ describe('OpenAI-совместимый сервис ИИ', () => {
       server.close()
     }
   })
+
+  test('ответ, оборванный лимитом или фильтром, считается ошибкой', async () => {
+    const { createServer } = await import('node:http')
+    const { openAiCompatibleStreamer } = await import('../src/chat/streamer.js')
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' })
+      res.end([
+        'data: {"choices":[{"delta":{"content":"В субботу"}}]}',
+        'data: {"choices":[{"delta":{},"finish_reason":"length"}]}',
+        'data: [DONE]',
+      ].join('\n\n') + '\n\n')
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const { port } = server.address() as { port: number }
+      const stream = openAiCompatibleStreamer({ baseUrl: `http://127.0.0.1:${port}`, apiKey: 'k', model: 'm' })
+      const parts: string[] = []
+      await assert.rejects(async () => {
+        for await (const part of stream('Правила', [{ role: 'user', content: 'Привет' }], new AbortController().signal)) parts.push(part)
+      }, /length/)
+      assert.deepEqual(parts, ['В субботу'])
+    } finally {
+      server.close()
+    }
+  })
 })

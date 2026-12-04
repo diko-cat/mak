@@ -104,7 +104,9 @@ export async function chatRoutes(app: FastifyInstance, { db, chat }: RouteDeps):
     const system = await buildSystemPrompt(db)
     // Посетитель закрыл чат или вкладку: прекращаем генерацию, чтобы не платить за ненужный ответ.
     const controller = new AbortController()
-    reply.raw.on('close', () => controller.abort())
+    reply.raw.on('close', () => {
+      if (!reply.raw.writableFinished) controller.abort()
+    })
 
     // Ждём первый кусок до отправки заголовков: если сервис ИИ недоступен, клиент получит обычную ошибку API.
     const iterator = chat(system, messages, controller.signal)[Symbol.asyncIterator]()

@@ -38,6 +38,7 @@ export function openAiCompatibleStreamer({ baseUrl, apiKey, model }: ChatProvide
 
     const decoder = new TextDecoder()
     let buffer = ''
+    let finishReason: string | null = null
     for await (const chunk of response.body) {
       buffer += decoder.decode(chunk, { stream: true })
       const lines = buffer.split('\n')
@@ -46,10 +47,13 @@ export function openAiCompatibleStreamer({ baseUrl, apiKey, model }: ChatProvide
         const data = line.trim()
         if (!data.startsWith('data:')) continue
         const payload = data.slice(5).trim()
-        if (payload === '[DONE]') return
-        const text = (JSON.parse(payload) as { choices?: { delta?: { content?: string } }[] }).choices?.[0]?.delta?.content
-        if (text) yield text
+        if (payload === '[DONE]') break
+        const choice = (JSON.parse(payload) as { choices?: { delta?: { content?: string }; finish_reason?: string | null }[] }).choices?.[0]
+        if (choice?.delta?.content) yield choice.delta.content
+        if (choice?.finish_reason) finishReason = choice.finish_reason
       }
     }
+    // Модель остановилась не сама (лимит длины, фильтр): ответ неполный, маршрут сообщит об этом посетителю.
+    if (finishReason && finishReason !== 'stop') throw new Error(`Ответ ИИ оборван: ${finishReason}`)
   }
 }
