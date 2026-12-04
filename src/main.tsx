@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { ChatWidget } from './components/ChatWidget'
 import { AppRoutes } from './routes/AppRoutes'
 import { SiteFooter } from './pages/public/SiteFooter'
 import { SiteHeader } from './pages/public/SiteHeader'
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <SiteHeader />
         <AppRoutes />
         <SiteFooter />
+        <ChatWidget />
       </div>
     </BrowserRouter>
   </React.StrictMode>,

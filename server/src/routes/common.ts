@@ -1,10 +1,13 @@
 import type { Config } from '../config.js'
 import type { Db } from '../db/client.js'
+import type { ChatStreamer } from '../chat/streamer.js'
 import { UUID_PATTERN } from '../models/sql.js'
 
 export interface RouteDeps {
   db: Db
   config: Config
+  /** Источник ответов онлайн-помощника; нет — чат недоступен. */
+  chat?: ChatStreamer
 }
 
 /** `/:id` должен быть uuid: иначе 400 до обращения к базе. */

@@ -16,6 +16,12 @@ export interface Config {
   logLevel: string
   /** Применять миграции при старте сервера. В production миграции запускаются отдельной командой. */
   migrateOnStart: boolean
+  /** Ключ сервиса ИИ для онлайн-помощника. Нет ключа — чат отвечает 503. */
+  chatApiKey: string | null
+  /** OpenAI-совместимый адрес сервиса ИИ. По умолчанию Gemini (есть бесплатный тариф). */
+  chatApiUrl: string
+  /** Модель онлайн-помощника. */
+  chatModel: string
 }
 
 export class ConfigError extends Error {
@@ -82,5 +88,8 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     trustProxy: bool(source.TRUST_PROXY, false),
     logLevel: source.LOG_LEVEL?.trim() || (env === 'test' ? 'silent' : 'info'),
     migrateOnStart: bool(source.MIGRATE_ON_START, !production),
+    chatApiKey: source.CHAT_API_KEY?.trim() || null,
+    chatApiUrl: source.CHAT_API_URL?.trim() || 'https://generativelanguage.googleapis.com/v1beta/openai',
+    chatModel: source.CHAT_MODEL?.trim() || 'gemini-3.5-flash-lite',
   }
 }

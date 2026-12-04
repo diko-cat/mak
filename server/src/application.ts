@@ -1,11 +1,13 @@
 import Fastify, { type FastifyInstance } from 'fastify'
 import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
+import { openAiCompatibleStreamer, type ChatStreamer } from './chat/streamer.js'
 import type { Config } from './config.js'
 import type { Db } from './db/client.js'
 import { registerSessionContext } from './http/auth-context.js'
 import { registerErrorHandling } from './http/errors.js'
 import { callRequestRoutes } from './routes/call-requests.js'
+import { chatRoutes } from './routes/chat.js'
 import { authRoutes } from './routes/auth.js'
 import { bookingRoutes } from './routes/booking.js'
 import type { RouteDeps } from './routes/common.js'
@@ -23,6 +25,8 @@ export interface BuildAppOptions {
   config: Config
   db: Db
   extraRoutes?: RoutePlugin[]
+  /** Подмена онлайн-помощника в тестах. По умолчанию — сервис из CHAT_API_URL, если задан CHAT_API_KEY. */
+  chat?: ChatStreamer
 }
 
 export function fastifyOptions(config: Config) {
@@ -39,7 +43,7 @@ export function fastifyOptions(config: Config) {
 
 export async function configureApp(
   app: FastifyInstance,
-  { config, db, extraRoutes = [] }: BuildAppOptions,
+  { config, db, extraRoutes = [], chat }: BuildAppOptions,
 ): Promise<FastifyInstance> {
 
   // Принимаем только JSON: text/plain позволял бы «простые» кросс-доменные POST без preflight.
@@ -57,9 +61,15 @@ export async function configureApp(
     return payload
   })
 
-  const deps: RouteDeps = { db, config }
+  const deps: RouteDeps = {
+    db,
+    config,
+    chat: chat ?? (config.chatApiKey
+      ? openAiCompatibleStreamer({ baseUrl: config.chatApiUrl, apiKey: config.chatApiKey, model: config.chatModel })
+      : undefined),
+  }
   await app.register(async (api) => {
-    for (const routes of [publicRoutes, doctorRoutes, serviceRoutes, patientRoutes, medicalRoutes, callRequestRoutes, authRoutes, bookingRoutes, presenceRoutes, ...extraRoutes]) {
+    for (const routes of [publicRoutes, doctorRoutes, serviceRoutes, patientRoutes, medicalRoutes, callRequestRoutes, chatRoutes, authRoutes, bookingRoutes, presenceRoutes, ...extraRoutes]) {
       await routes(api, deps)
     }
   }, { prefix: '/api' })
