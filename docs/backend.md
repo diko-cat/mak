@@ -53,7 +53,7 @@ npm test                      # тесты на встроенной базе
 | Модели и чтение данных; CRUD врачей, услуг, графика, анализов, заявок | `server/src/models/*`, `server/src/routes/*` (кроме новых файлов Человека 2) | Человек 1 |
 | Вход, выход, сессии, хеширование паролей | новый `server/src/routes/auth.ts`, `server/src/auth/password.ts` | Человек 2 |
 | Правила записи: слоты, создание, подтверждение, отмена, перенос, приход, завершение, заключения, смена врача, история | новые `server/src/routes/booking.ts`, `server/src/routes/presence.ts`, `server/src/domain/booking.ts` | Человек 2 |
-| HTTP-клиент, удаление демо-режима, README, `docs/demo-store.md`, `vite.config.ts`, `vercel.json` | `src/**`, корневые конфиги | Человек 3 |
+| HTTP-клиент, README, `vite.config.ts`, `vercel.json`, Vercel API-адаптер | `src/**`, `api/**`, корневые конфиги | Человек 3 |
 
 Общие точки, которые меняются только по договорённости:
 
@@ -163,9 +163,9 @@ npm test                      # тесты на встроенной базе
 
 Готовые помощники для этих маршрутов: `getAppointment(tx, id, { forUpdate: true })` и `toAppointment` в `models/appointments.ts`, `fitsWorkingHours`/`intervalFor` в `domain/schedule.ts`, `zonedToUtc`/`zonedParts`/`todayKey` в `domain/time.ts`, транзакция `db.transaction(async (tx) => …)`.
 
-### Удаляется из контракта (Человек 3)
+### Удалено при подключении HTTP-клиента
 
-`getDemoCredentials`, `resetDemoData`, `useDemoDataRevision` (межвкладочная синхронизация `localStorage`), параметр `role` у `login`.
+`getDemoCredentials`, `resetDemoData` и `useDemoDataRevision` удалены вместе с локальной демо-базой. Выбранная на странице входа роль только задаёт целевой кабинет; сервер проверяет пароль и определяет фактическую роль пользователя.
 
 ## Схема базы
 
@@ -191,11 +191,9 @@ npm test                      # тесты на встроенной базе
 
 ## Публикация
 
-- Сейчас в репозитории один Vercel-проект (`.vercel/project.json` → `mak`), он публикует только статический фронтенд; отдельного демо-развёртывания в конфигурации нет. `vercel.json` содержит только SPA-переписывания.
-- Сервер — обычный долгоживущий Node-процесс (Render, Fly.io, Railway, VPS) с управляемым PostgreSQL. Шаги: `npm ci`, `npm run build`, `npm run db:migrate:prod`, `npm start`; переменные: `NODE_ENV=production`, `DATABASE_URL`, `CLINIC_TIMEZONE`, `TRUST_PROXY=true`.
-- Чтобы cookie сессии работала без CORS, фронтенд и API должны быть на одном домене. Предложение для Человека 3:
-  - в `vercel.json` **первым** правилом `{ "source": "/api/:path*", "destination": "https://<адрес-сервера>/api/:path*" }`;
-  - в `vite.config.ts` для разработки `server: { proxy: { '/api': 'http://127.0.0.1:3000' } }`.
+- Vercel обслуживает фронтенд и Fastify API в одном проекте: `api/index.ts` принимает `/api`, а `api/[...path].ts` — вложенные маршруты `/api/*`. Функция использует API-код из `server/` и держит один небольшой PostgreSQL-пул на инстанс.
+- В Vercel задаются `DATABASE_URL` (pooled Neon URL) и `TRUST_PROXY=true`; по необходимости `CLINIC_TIMEZONE` и `SESSION_COOKIE_NAME`. `NODE_ENV=production` Vercel устанавливает для Production deployment. Production-миграции выполняются отдельно; приложение не меняет схему при старте.
+- Отдельный внешний сервер и rewrite на его адрес не используются. Для локальной разработки `vite.config.ts` проксирует `/api` на `http://127.0.0.1:3000`, а сервер запускается из каталога `server`.
 - Первичное наполнение production выполняется отдельно от сида: первый администратор создаётся `npm run user:create-admin`; данные клиники заполняются SQL или будущей админ-формой.
 
 ## Ограничения и что осталось

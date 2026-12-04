@@ -1,7 +1,4 @@
-import { useState } from 'react'
-import { Check, Minus, RotateCcw } from 'lucide-react'
-import { resetDemoData } from '../../api'
-import { Button } from '../../components/ui'
+import { Check, Minus } from 'lucide-react'
 import { permissionLabels, roleLabels, rolePermissions } from '../../auth/permissions'
 import type { Permission, Role } from '../../types'
 import { Panel } from '../cabinet/CabinetLayout'
@@ -10,27 +7,7 @@ const roles: Role[] = ['patient', 'doctor', 'admin']
 const permissions = Object.keys(permissionLabels) as Permission[]
 
 /** Матрица прав: что может каждый тип пользователя. Те же правила проверяет API. */
-export function AdminAccess({ onReset }: { onReset: () => Promise<void> }) {
-  const [resetting, setResetting] = useState(false)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-
-  async function reset() {
-    if (!window.confirm('Вернуть демо-данные к исходному состоянию? Текущая сессия останется активной.')) return
-    setResetting(true)
-    setMessage('')
-    setError('')
-    try {
-      await resetDemoData()
-      await onReset()
-      setMessage('Демо-данные обновлены. Вы остались в аккаунте.')
-    } catch (resetError) {
-      setError(resetError instanceof Error ? resetError.message : 'Не удалось сбросить демо-данные.')
-    } finally {
-      setResetting(false)
-    }
-  }
-
+export function AdminAccess() {
   return (
     <div className="stack">
     <Panel title="Права доступа по ролям">
@@ -58,12 +35,6 @@ export function AdminAccess({ onReset }: { onReset: () => Promise<void> }) {
           ))}
         </tbody>
       </table>
-    </Panel>
-    <Panel title="Демо-данные">
-      <p className="muted small">Если демонстрационные записи устарели или были изменены, восстановите исходный набор.</p>
-      <Button type="button" variant="secondary" onClick={reset} disabled={resetting}><RotateCcw size={15} aria-hidden="true" />{resetting ? 'Сбрасываем…' : 'Сбросить демо-данные'}</Button>
-      {message && <p className="form-message form-message--success" role="status">{message}</p>}
-      {error && <p className="form-message form-message--error" role="alert">{error}</p>}
     </Panel>
     </div>
   )

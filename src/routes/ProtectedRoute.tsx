@@ -14,7 +14,7 @@ export function ProtectedRoute({ role, children }: ProtectedRouteProps) {
 
   if (!user) {
     return <Navigate to={`/login?role=${role}`} replace state={{
-      message: 'Чтобы продолжить, войдите в демо-аккаунт. После входа вы вернётесь в нужный раздел.',
+      message: 'Чтобы продолжить, войдите в свою учётную запись. После входа вы вернётесь в нужный раздел.',
       from: { pathname: location.pathname, search: location.search, hash: location.hash },
     }} />
   }

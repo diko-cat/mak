@@ -1,20 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { User } from '../types'
 
-const SESSION_KEY = 'sana-clinic.session.v1'
-
-function readSession(): User | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY)
-    return raw ? (JSON.parse(raw) as User) : null
-  } catch {
-    window.localStorage.removeItem(SESSION_KEY)
-    return null
-  }
-}
-
-let currentSession = readSession()
+let currentSession: User | null = null
 const listeners = new Set<() => void>()
 
 function emitChange(): void {
@@ -23,13 +10,11 @@ function emitChange(): void {
 
 export function setSession(user: User): void {
   currentSession = user
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(user))
   emitChange()
 }
 
 export function clearSession(): void {
   currentSession = null
-  window.localStorage.removeItem(SESSION_KEY)
   emitChange()
 }
 

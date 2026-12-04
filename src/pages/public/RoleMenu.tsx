@@ -16,9 +16,7 @@ interface RoleMenuProps {
 }
 
 /**
- * «Войти как…» — своё меню вместо системного <select>: список системы
- * в тёмном режиме браузера рисовался тёмным текстом на чёрном фоне.
- * Выбор роли сразу входит в демо-аккаунт; после входа на кнопке видна текущая роль.
+ * Меню входа и текущей роли; сама роль определяется сервером после проверки пароля.
  */
 export function RoleMenu({ currentRole, onSelect, onSignOut }: RoleMenuProps) {
   const current = roles.find(({ role }) => role === currentRole)
@@ -53,7 +51,7 @@ export function RoleMenu({ currentRole, onSelect, onSignOut }: RoleMenuProps) {
       </button>
       {open && (
         <div className="role-menu__list" role="menu" aria-label="Войти как">
-          <p className="role-menu__hint">{currentRole ? 'Сменить роль — вход произойдёт сразу.' : 'Войти как… — вход произойдёт сразу, без пароля.'}</p>
+          <p className="role-menu__hint">{currentRole ? 'Для другой роли потребуется войти в её учётную запись.' : 'Выберите кабинет и введите данные своей учётной записи.'}</p>
           {roles.map(({ role, title, detail, icon: Icon }) => {
             const current = role === currentRole
             return (
@@ -67,7 +65,7 @@ export function RoleMenu({ currentRole, onSelect, onSignOut }: RoleMenuProps) {
           {currentRole && (
             <button type="button" role="menuitem" className="role-menu__item role-menu__item--logout" onClick={() => { setOpen(false); onSignOut() }}>
               <span className="role-menu__icon"><LogOut size={17} /></span>
-              <span className="role-menu__copy"><strong>Выйти</strong><small>Завершить демо-вход</small></span>
+              <span className="role-menu__copy"><strong>Выйти</strong><small>Завершить сеанс</small></span>
             </button>
           )}
         </div>

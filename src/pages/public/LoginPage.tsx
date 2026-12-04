@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, HeartPulse, ShieldCheck, Sparkles, Stethoscope, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { getDemoCredentials, login } from '../../api'
+import { login, logout } from '../../api'
 import { Button } from '../../components/ui'
 import { setSession } from '../../store/session'
 import type { LoginCredentials, Role } from '../../types'
@@ -32,13 +32,13 @@ export function LoginPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const state = (location.state as LoginPageState | null) ?? null
-  const [credentials, setCredentials] = useState<LoginCredentials>({ email: '', password: '', role })
+  const [credentials, setCredentials] = useState<LoginCredentials>({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     setError('')
-    getDemoCredentials(role).then(setCredentials).catch(() => setCredentials({ email: '', password: '', role }))
+    setCredentials({ email: '', password: '' })
   }, [role])
 
   function selectRole(nextRole: Role) {
@@ -51,7 +51,11 @@ export function LoginPage() {
     setLoading(true)
     setError('')
     try {
-      const user = await login({ ...credentials, role })
+      const user = await login(credentials)
+      if (user.role !== role) {
+        await logout().catch(() => undefined)
+        throw new Error('Эта учётная запись не относится к выбранной роли.')
+      }
       setSession(user)
       const requestedPath = state?.from?.pathname
       const requestedRole = roleFromPath(requestedPath)
@@ -82,7 +86,7 @@ export function LoginPage() {
         </aside>
 
         <section className="login-card">
-          <div className="login-card__heading"><p className="eyebrow">ДЕМО-ДОСТУП</p><h2>Войти в кабинет</h2><p>Выберите роль, чтобы посмотреть сайт от её имени.</p></div>
+          <div className="login-card__heading"><p className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Войти в кабинет</h2><p>Выберите кабинет и укажите email и пароль своей учётной записи.</p></div>
           {state?.message && <div className="login-notice" role="status"><span><ShieldCheck size={18} /></span><p>{state.message}</p></div>}
 
           <div className="role-picker" role="group" aria-label="Выберите роль">
@@ -97,10 +101,10 @@ export function LoginPage() {
             <label className="form-field"><span>Email</span><input type="email" autoComplete="username" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label>
             <label className="form-field"><span>Пароль</span><input type="password" autoComplete="current-password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>
             {error && <p className="form-message form-message--error" role="alert">{error}</p>}
-            <Button className="login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти в демо-кабинет'} <ArrowRight size={17} /></Button>
+            <Button className="login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти'} <ArrowRight size={17} /></Button>
           </form>
-          <div className="demo-hint"><span><ShieldCheck size={15} /></span><p>Демо-данные хранятся только в этом браузере и не синхронизируются между устройствами. Демо-роли нужны для просмотра и не обеспечивают настоящую защиту доступа; формы и уведомления в клинику не отправляются. Для входа в выбранную роль можно нажать «Войти» сразу.</p></div>
-          <div className="login-card__footer"><span>Не нужно регистрироваться</span><span><UserRound size={14} /> Данные сохраняются только в этом браузере</span></div>
+          <div className="demo-hint"><span><ShieldCheck size={15} /></span><p>Если у вас ещё нет учётной записи, обратитесь в клинику.</p></div>
+          <div className="login-card__footer"><span>Регистрация на сайте не предусмотрена</span><span><UserRound size={14} /> Доступ выдаёт клиника</span></div>
         </section>
       </div>
     </main>
