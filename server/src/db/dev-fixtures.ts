@@ -144,9 +144,10 @@ export async function seedDevData(db: Db, options: { timeZone: string; password:
     else if (!(await isDatabaseEmpty(tx))) throw new SeedRefusedError('В базе уже есть данные. Перезаписать: npm run db:seed:dev -- --reset')
 
     await tx.query(
-      `INSERT INTO clinic (name, tagline, description, address, phone, email, working_hours) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      `INSERT INTO clinic (name, tagline, description, founded_year, address, phone, email, working_hours) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       ['Клиника «Сана»', 'Здоровье начинается с внимания',
         'Мы создали пространство, где современная медицина встречается с человеческим отношением. Внимательно слушаем, объясняем каждый шаг и вместе находим решение.',
+        2023,
         // Условные контакты для разработки, не принадлежат реальной клинике.
         'г. Алматы, ул. Тестовая, 15', '+7 727 000 00 00', 'hello@sana.test', 'Ежедневно 08:00–18:00'],
     )

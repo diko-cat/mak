@@ -83,8 +83,8 @@ export function PatientAppointments({ patient }: { patient: ReturnType<typeof us
                   <strong>{serviceName}</strong>
                   <span>{doctor?.name ?? 'Врач'}{doctor?.specialty ? ` · ${doctor.specialty}` : ''}</span>
                   {appointment.note && <span className="muted">Причина: {appointment.note}</span>}
-                  {appointment.status === 'requested' && <span className="appointment-row__status-note">Демо-запись ожидает подтверждения. Клиника не получила уведомление.</span>}
-                  {appointment.status === 'confirmed' && <span className="appointment-row__status-note">Запись подтверждена в демо-версии.</span>}
+                  {appointment.status === 'requested' && <span className="appointment-row__status-note">Ожидает подтверждения клиникой.</span>}
+                  {appointment.status === 'confirmed' && <span className="appointment-row__status-note">Запись подтверждена.</span>}
                   {group === 'completed' && conclusion && <Link className="text-link" to={`/patient/results#${conclusion.id}`}>Смотреть заключение</Link>}
                   {appointment.rescheduledFrom && <span className="muted small">Перенесено: {formatDate(appointment.rescheduledFrom)} {formatTime(appointment.rescheduledFrom)} → {formatDate(appointment.startsAt)} {formatTime(appointment.startsAt)}</span>}
                   {appointment.rescheduledBy && <span className="muted small">Кто перенёс: {actorLabels[appointment.rescheduledBy]}</span>}

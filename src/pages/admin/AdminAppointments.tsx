@@ -293,13 +293,20 @@ function ReschedulePicker({ appointment, admin, busy, excludeCurrentDoctor, onCa
     let active = true
     const search = async () => {
       const start = new Date(); start.setHours(0, 0, 0, 0)
-      for (let offset = 0; offset < 45; offset += 1) {
+      const searchDates = Array.from({ length: 45 }, (_, offset) => {
         const day = new Date(start); day.setDate(day.getDate() + offset)
-        const dayKey = toDateKey(day)
-        const found = (await getDaySlots(doctorId, dayKey, service.durationMinutes, appointment.id)).find((entry) => entry.available)
-        if (found) { if (active) setEarliest(`${new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit' }).format(new Date(found.startsAt))}, ${formatTime(found.startsAt)}`); return }
+        return toDateKey(day)
+      })
+      const counts = await getCalendarAvailability(doctorId, searchDates, service.durationMinutes, appointment.id)
+      const firstAvailableDate = searchDates.find((key) => (counts[key] ?? 0) > 0)
+      if (!firstAvailableDate) {
+        if (active) setEarliest('Нет свободного времени в ближайшие 45 дней')
+        return
       }
-      if (active) setEarliest('Нет свободного времени в ближайшие 45 дней')
+      const found = (await getDaySlots(doctorId, firstAvailableDate, service.durationMinutes, appointment.id)).find((entry) => entry.available)
+      if (active) setEarliest(found
+        ? `${new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit' }).format(new Date(found.startsAt))}, ${formatTime(found.startsAt)}`
+        : 'Не удалось найти свободное время')
     }
     void search().catch(() => { if (active) setEarliest('Не удалось найти свободное время') })
     return () => { active = false }

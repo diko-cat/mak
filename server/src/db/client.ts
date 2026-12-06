@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import pg from 'pg'
+import { createPostgresDb } from './postgres-client.js'
 
 /** Минимальный интерфейс запросов: одинаков для пула PostgreSQL, транзакции и PGlite. */
 export interface Queryable {
@@ -14,45 +14,6 @@ export interface Db extends Queryable {
   /** Выполняет `fn` в одной транзакции: COMMIT при успехе, ROLLBACK при ошибке. */
   transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>
   close(): Promise<void>
-}
-
-const OID = { INT8: 20, NUMERIC: 1700, DATE: 1082 } as const
-
-// DATE отдаём строкой YYYY-MM-DD (без сдвига часового пояса), NUMERIC и BIGINT — числами.
-pg.types.setTypeParser(OID.DATE, (value) => value)
-pg.types.setTypeParser(OID.NUMERIC, (value) => Number(value))
-pg.types.setTypeParser(OID.INT8, (value) => Number(value))
-
-function postgresDb(connectionString: string): Db {
-  const pool = new pg.Pool({ connectionString, max: 10 })
-  const wrap = (client: pg.Pool | pg.PoolClient): Queryable => ({
-    async query<T>(sql: string, params: unknown[] = []) {
-      const result = await client.query(sql, params)
-      return result.rows as T[]
-    },
-    async exec(sql: string) {
-      await client.query(sql)
-    },
-  })
-  return {
-    kind: 'postgres',
-    ...wrap(pool),
-    async transaction(fn) {
-      const client = await pool.connect()
-      try {
-        await client.query('BEGIN')
-        const result = await fn(wrap(client))
-        await client.query('COMMIT')
-        return result
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => undefined)
-        throw error
-      } finally {
-        client.release()
-      }
-    },
-    close: () => pool.end(),
-  }
 }
 
 /**
@@ -96,7 +57,7 @@ async function pgliteDb(location: string): Promise<Db> {
 
 export async function createDb(databaseUrl: string): Promise<Db> {
   if (databaseUrl.startsWith('pglite:')) return pgliteDb(databaseUrl.slice('pglite:'.length).replace(/^\/\//, ''))
-  return postgresDb(databaseUrl)
+  return createPostgresDb(databaseUrl)
 }
 
 /** Хост из `postgres://` URL или `null` для PGlite. */

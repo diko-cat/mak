@@ -15,5 +15,9 @@
     "sourceMap": true,
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    "src/db/dev-fixtures.ts",
+    "src/db/seed-dev.ts"
+  ]
 }
