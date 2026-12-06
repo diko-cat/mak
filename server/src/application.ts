@@ -49,6 +49,18 @@ export async function configureApp(
   // Принимаем только JSON: text/plain позволял бы «простые» кросс-доменные POST без preflight.
   app.removeContentTypeParser('text/plain')
 
+  // Пустое JSON-тело трактуем как отсутствие тела; непустое разбирает штатный защищённый парсер Fastify.
+  const defaultJsonParser = app.getDefaultJsonParser('error', 'error')
+  app.removeContentTypeParser('application/json')
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
+    const text = String(body)
+    if (text.trim() === '') {
+      done(null, undefined)
+      return
+    }
+    defaultJsonParser(request, text, done)
+  })
+
   await app.register(cookie)
   await app.register(rateLimit, { global: false })
   registerErrorHandling(app)
