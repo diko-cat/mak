@@ -29,6 +29,15 @@ import {
 } from '../types'
 
 const API_ROOT = '/api'
+const REQUEST_TIMEOUT_MS = 15_000
+
+function isRequestTimeout(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
+}
+
+function requestTimeoutError(): ApiError {
+  return new ApiError('Сервер не ответил за 15 секунд. Попробуйте позже.', 'REQUEST_TIMEOUT')
+}
 
 interface ApiErrorBody {
   error?: { code?: string; message?: string }
@@ -45,14 +54,22 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
       credentials: 'same-origin',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
-  } catch {
+  } catch (error) {
+    if (isRequestTimeout(error)) throw requestTimeoutError()
     throw new ApiError('Не удалось подключиться к серверу. Проверьте соединение и попробуйте ещё раз.', 'NETWORK_ERROR')
   }
 
   if (response.status === 204) return undefined as T
 
-  const text = await response.text()
+  let text: string
+  try {
+    text = await response.text()
+  } catch (error) {
+    if (isRequestTimeout(error)) throw requestTimeoutError()
+    throw new ApiError('Сервер оборвал соединение. Попробуйте ещё раз.', 'NETWORK_ERROR')
+  }
   let payload: unknown
   try {
     payload = text ? JSON.parse(text) : undefined
