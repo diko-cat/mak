@@ -35,11 +35,6 @@ export function AdminOverview({ admin }: { admin: AdminState }) {
 
   useEffect(() => {
     void loadArrivals()
-    const refreshOnDatabaseChange = (event: StorageEvent) => {
-      if (!event.key || event.key.startsWith('sana-clinic.database.')) void loadArrivals()
-    }
-    window.addEventListener('storage', refreshOnDatabaseChange)
-    return () => window.removeEventListener('storage', refreshOnDatabaseChange)
   }, [loadArrivals])
 
   const todayAppointments = data.appointments.filter((item) => isSameDay(item.startsAt, today) && item.status !== 'cancelled')

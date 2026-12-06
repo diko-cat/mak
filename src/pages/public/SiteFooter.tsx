@@ -10,7 +10,7 @@ export function SiteFooter() {
             <span className="brand__mark"><span /></span>
             <span className="brand__text">сана<span>клиника здоровья</span></span>
           </Link>
-          <p className="site-footer__note">Демо-сайт клиники «Сана».<br />Здоровье начинается с внимания.</p>
+          <p className="site-footer__note">Клиника «Сана».<br />Здоровье начинается с внимания.</p>
         </div>
         <div className="site-footer__links">
           <NavLink to="/about">О клинике</NavLink>
@@ -23,7 +23,6 @@ export function SiteFooter() {
       </div>
       <div className="container site-footer__bottom">
         <span>© {new Date().getFullYear()} Клиника «Сана»</span>
-        <span>Демо-сайт: официальные реквизиты и лицензия здесь не указаны</span>
       </div>
     </footer>
   )

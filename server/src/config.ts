@@ -61,8 +61,14 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
   const env: AppEnv = rawEnv
   const production = env === 'production'
 
-  const databaseUrl = source.DATABASE_URL?.trim() || (production ? '' : env === 'test' ? 'pglite:memory' : 'pglite:.data/dev')
-  if (!databaseUrl) throw new ConfigError('Задайте DATABASE_URL (postgres://…).')
+  // Vercel Neon integration exposes POSTGRES_URL (pooled) and, depending on
+  // setup, POSTGRES_URL_NON_POOLING. Keep DATABASE_URL as the preferred name
+  // for local setups and existing deployments.
+  const databaseUrl = source.DATABASE_URL?.trim()
+    || source.POSTGRES_URL?.trim()
+    || source.POSTGRES_URL_NON_POOLING?.trim()
+    || (production ? '' : env === 'test' ? 'pglite:memory' : 'pglite:.data/dev')
+  if (!databaseUrl) throw new ConfigError('Задайте DATABASE_URL или POSTGRES_URL (postgres://…).')
   const isPostgres = /^postgres(ql)?:\/\//.test(databaseUrl)
   if (!isPostgres && !databaseUrl.startsWith('pglite:')) throw new ConfigError('DATABASE_URL должен начинаться с postgres:// или pglite:.')
   if (production && !isPostgres) throw new ConfigError('В production нужен настоящий PostgreSQL: pglite запрещён.')

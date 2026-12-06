@@ -88,11 +88,6 @@ export interface User {
   doctorId?: string
 }
 
-export interface DemoAccount {
-  user: User
-  password: string
-}
-
 export type AppointmentStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no-show'
 
 export interface Appointment {
@@ -180,7 +175,7 @@ export interface AppointmentEvent {
   type: AppointmentEventType
   /** Роль, выполнившая действие. */
   actorRole: Role
-  /** id пользователя демо-сессии. */
+  /** id пользователя, выполнившего действие. */
   actorUserId: string
   /** Когда выполнено действие (ISO). */
   at: string
@@ -249,7 +244,6 @@ export interface CallRequest {
 export interface LoginCredentials {
   email: string
   password: string
-  role?: Role
 }
 
 export interface CreateAppointmentInput {
