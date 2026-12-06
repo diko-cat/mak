@@ -1,8 +1,8 @@
 import { ArrowUpRight, Menu, Moon, Sun } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { getDemoCredentials, login } from '../../api'
-import { useSession, clearSession, setSession } from '../../store/session'
+import { logout } from '../../api'
+import { useSession, clearSession } from '../../store/session'
 import { toggleTheme, useTheme } from '../../store/theme'
 import type { Role } from '../../types'
 import { RoleMenu } from './RoleMenu'
@@ -22,34 +22,25 @@ export function SiteHeader() {
   const user = useSession()
   const theme = useTheme()
   const navigate = useNavigate()
-  const { pathname, key: locationKey } = useLocation()
-  const signingOut = useRef(false)
+  const { pathname } = useLocation()
   const menuRef = useRef<HTMLDetailsElement>(null)
-
-  useEffect(() => {
-    if (!signingOut.current) return
-    signingOut.current = false
-    clearSession()
-  }, [locationKey])
 
   // Мобильное меню закрывается после любого перехода.
   useEffect(() => { menuRef.current?.removeAttribute('open') }, [pathname])
 
-  /** «Войти как…»: сразу входим демо-аккаунтом выбранной роли и открываем её кабинет. */
+  /** Смена роли требует входа в соответствующую учётную запись. */
   async function switchRole(role: Role) {
-    try {
-      setSession(await login(await getDemoCredentials(role)))
-      navigate(roleHomePath(role), { state: null })
-    } catch {
+    if (user) {
+      try { await logout() } catch { /* Локально закрываем сессию и при недоступности API. */ }
       clearSession()
-      navigate(`/login?role=${role}`)
     }
+    navigate(`/login?role=${role}`)
   }
 
-  function signOut() {
-    // Сессию очищаем уже на главной: иначе защита кабинета успевает перекинуть на страницу входа.
-    signingOut.current = true
-    navigate('/', { state: { notice: 'Вы вышли из демо-аккаунта.' } })
+  async function signOut() {
+    try { await logout() } catch { /* Локально закрываем сессию и при недоступности API. */ }
+    clearSession()
+    navigate('/', { state: { notice: 'Вы вышли из аккаунта.' } })
   }
 
   return (

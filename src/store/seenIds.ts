@@ -1,9 +1,8 @@
-import { SEEN_KEY_PREFIX } from '../api/database'
-
 /**
  * Пометки «просмотрено» для значков «новое» в кабинете пациента.
- * Это состояние интерфейса, а не данные клиники; сбрасывается вместе с демо-данными.
+ * Это состояние интерфейса, а не медицинские данные клиники.
  */
+const SEEN_KEY_PREFIX = 'sana-clinic.seen.v1.'
 const keyFor = (patientId: string, category: string) => `${SEEN_KEY_PREFIX}${patientId}.${category}`
 const legacyKeyFor = (patientId: string, category: string) => `patient:${patientId}:seen:${category}`
 

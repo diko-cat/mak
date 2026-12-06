@@ -21,7 +21,7 @@ export function BookLink({ children, doctorId, serviceId, ...props }: PropsWithC
   const [staffNotice, setStaffNotice] = useState(false)
   const search = bookingSearch({ doctorId, serviceId })
   const loginState = {
-    message: 'Войдите в демо-аккаунт пациента — после входа откроется запись с уже выбранным врачом и услугой.',
+    message: 'Войдите в аккаунт пациента — после входа откроется запись с уже выбранным врачом и услугой.',
     from: { pathname: BOOKING_PATH, search },
   }
 

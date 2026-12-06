@@ -22,7 +22,6 @@ export function PatientCabinet() {
 
   return (
     <CabinetLayout eyebrow="КАБИНЕТ ПАЦИЕНТА" title={user?.name ?? 'Пациент'} subtitle="Записи, заключения врачей и результаты анализов в одном месте." tabs={tabs}>
-      <p className="muted small">Демо-режим: данные хранятся в этом браузере и не синхронизируются между устройствами. Формы и уведомления не отправляются в клинику; демо-роли не заменяют настоящую защиту доступа.</p>
       {patient.error ? <p className="form-message form-message--error" role="alert">{patient.error}</p> : (
         <Routes>
           <Route index element={<PatientOverview patient={patient} />} />
