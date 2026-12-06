@@ -1,4 +1,5 @@
 import app from '../src/app.js'
+import type { HTTPMethods } from 'fastify'
 
 /**
  * Vercel's standard Web Handler keeps Fastify off its automatic listener
@@ -16,7 +17,7 @@ async function handle(request: Request): Promise<Response> {
   const payload = hasBody ? Buffer.from(await request.arrayBuffer()) : undefined
 
   const result = await app.inject({
-    method: request.method,
+    method: request.method as HTTPMethods,
     url: query ? `${apiPath}?${query}` : apiPath,
     headers,
     payload,
