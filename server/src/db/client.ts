@@ -24,7 +24,16 @@ pg.types.setTypeParser(OID.NUMERIC, (value) => Number(value))
 pg.types.setTypeParser(OID.INT8, (value) => Number(value))
 
 function postgresDb(connectionString: string): Db {
-  const pool = new pg.Pool({ connectionString, max: 10 })
+  const pool = new pg.Pool({
+    connectionString,
+    // Vercel creates multiple function instances; a small per-instance pool
+    // avoids multiplying the database connection count during traffic spikes.
+    max: 1,
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 10_000,
+    query_timeout: 15_000,
+    statement_timeout: 10_000,
+  })
   const wrap = (client: pg.Pool | pg.PoolClient): Queryable => ({
     async query<T>(sql: string, params: unknown[] = []) {
       const result = await client.query(sql, params)

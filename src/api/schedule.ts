@@ -75,14 +75,15 @@ export function absenceUntil(doctor: Doctor, fromKey: string): { until: string; 
   const first = covering(fromKey)
   if (!first) return null
   let until = first.to
-  for (;;) {
-    const next = new Date(`${until}T00:00:00`)
-    next.setDate(next.getDate() + 1)
-    const key = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`
-    const continued = covering(key)
-    if (!continued) return { until, reason: first.reason }
-    until = continued.to > key ? continued.to : key
+  const ordered = [...absences].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to))
+  for (const absence of ordered) {
+    const nextDay = new Date(`${until}T00:00:00Z`)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+    const nextKey = nextDay.toISOString().slice(0, 10)
+    if (absence.from > nextKey) break
+    if (absence.to >= nextKey && absence.to > until) until = absence.to
   }
+  return { until, reason: first.reason }
 }
 
 /** От самого раннего начала до самого позднего конца; `null`, если интервалов нет. */

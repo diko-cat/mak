@@ -97,12 +97,22 @@ export async function getCalendarAvailability(
   ignoreAppointmentId?: string,
   patientId?: string,
 ): Promise<Record<string, number>> {
-  return request('GET', `${idPath('/api/doctors', doctorId)}/availability${queryString({
-    dates: dates.join(','),
-    durationMinutes,
-    ignoreAppointmentId,
-    patientId,
-  })}`)
+  const batches: string[][] = []
+  for (let offset = 0; offset < dates.length; offset += 31) {
+    batches.push(dates.slice(offset, offset + 31))
+  }
+  if (batches.length === 0) return {}
+
+  const results = await Promise.all(batches.map((batch) => request<Record<string, number>>(
+    'GET',
+    `${idPath('/api/doctors', doctorId)}/availability${queryString({
+      dates: batch.join(','),
+      durationMinutes,
+      ignoreAppointmentId,
+      patientId,
+    })}`,
+  )))
+  return Object.assign({}, ...results)
 }
 
 export async function getAvailableSlots(
