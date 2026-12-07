@@ -1,5 +1,11 @@
 import app from '../src/app.js'
-import type { HTTPMethods } from 'fastify'
+
+type InjectOptions = NonNullable<Parameters<typeof app.inject>[0]>
+type InjectedResponse = {
+  statusCode: number
+  headers: Record<string, string | string[] | undefined>
+  payload: string
+}
 
 /**
  * Vercel's standard Web Handler keeps Fastify off its automatic listener
@@ -16,12 +22,12 @@ async function handle(request: Request): Promise<Response> {
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD' && request.body !== null
   const payload = hasBody ? Buffer.from(await request.arrayBuffer()) : undefined
 
-  const result = await app.inject({
-    method: request.method as HTTPMethods,
+  const result = (await app.inject({
+    method: request.method as InjectOptions['method'],
     url: query ? `${apiPath}?${query}` : apiPath,
     headers,
     payload,
-  })
+  })) as unknown as InjectedResponse
 
   const responseHeaders = new Headers()
   for (const [name, value] of Object.entries(result.headers)) {
@@ -34,7 +40,7 @@ async function handle(request: Request): Promise<Response> {
   }
 
   const emptyResponse = [204, 205, 304].includes(result.statusCode)
-  return new Response(emptyResponse ? null : result.rawPayload, {
+  return new Response(emptyResponse ? null : result.payload, {
     status: result.statusCode,
     headers: responseHeaders,
   })
