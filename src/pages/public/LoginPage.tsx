@@ -48,10 +48,16 @@ export function LoginPage() {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Password managers/browser autofill can update the DOM without firing
+    // React's onChange handler. Read the submitted controls directly so the
+    // visible credentials are the ones sent to the API.
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '')
+    const password = String(formData.get('password') ?? '')
     setLoading(true)
     setError('')
     try {
-      const user = await login(credentials)
+      const user = await login({ email, password })
       if (user.role !== role) {
         await logout().catch(() => undefined)
         throw new Error('Эта учётная запись не относится к выбранной роли.')
@@ -98,8 +104,8 @@ export function LoginPage() {
           </div>
 
           <form className="login-form" onSubmit={submit}>
-            <label className="form-field"><span>Email</span><input type="email" autoComplete="username" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label>
-            <label className="form-field"><span>Пароль</span><input type="password" autoComplete="current-password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>
+            <label className="form-field"><span>Email</span><input name="email" type="email" autoComplete="username" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label>
+            <label className="form-field"><span>Пароль</span><input name="password" type="password" autoComplete="current-password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>
             {error && <p className="form-message form-message--error" role="alert">{error}</p>}
             <Button className="login-submit" type="submit" disabled={loading}>{loading ? 'Входим…' : 'Войти'} <ArrowRight size={17} /></Button>
           </form>
