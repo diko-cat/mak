@@ -6,6 +6,14 @@
     {
       "source": "/api/:path*",
       "destination": "/api/handler?__path=:path*"
+    },
+    {
+      "source": "/",
+      "destination": "https://mak-t52c.vercel.app/"
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://mak-t52c.vercel.app/:path*"
     }
   ]
 }
