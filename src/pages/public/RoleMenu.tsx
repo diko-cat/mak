@@ -1,26 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, HeartPulse, LogOut, ShieldCheck, Stethoscope, UserRound } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { ChevronDown, LogOut, UserRound } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import type { Role } from '../../types'
 
-const roles: { role: Role; title: string; short?: string; detail: string; icon: typeof UserRound }[] = [
-  { role: 'patient', title: 'Пациент', detail: 'Запись и история здоровья', icon: HeartPulse },
-  { role: 'doctor', title: 'Врач', detail: 'Расписание и пациенты', icon: Stethoscope },
-  { role: 'admin', title: 'Администратор', short: 'Админ', detail: 'Управление клиникой', icon: ShieldCheck },
-]
+const roleTitles: Record<Role, string> = {
+  patient: 'Пациент',
+  doctor: 'Врач',
+  admin: 'Администратор',
+}
 
 interface RoleMenuProps {
   currentRole?: Role
-  onSelect: (role: Role) => void
   onSignOut: () => void
 }
 
 /**
- * Меню входа и текущей роли; сама роль определяется сервером после проверки пароля.
+ * Все роли используют одну форму входа; после авторизации роль берётся из ответа сервера.
  */
-export function RoleMenu({ currentRole, onSelect, onSignOut }: RoleMenuProps) {
-  const current = roles.find(({ role }) => role === currentRole)
-  const currentTitle = current?.title
+export function RoleMenu({ currentRole, onSignOut }: RoleMenuProps) {
+  const currentTitle = currentRole ? roleTitles[currentRole] : undefined
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -29,45 +27,41 @@ export function RoleMenu({ currentRole, onSelect, onSignOut }: RoleMenuProps) {
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || !currentRole) return
     const closeOutside = (event: MouseEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false) }
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); buttonRef.current?.focus() } }
     document.addEventListener('mousedown', closeOutside)
     document.addEventListener('keydown', closeOnEscape)
-    rootRef.current?.querySelector<HTMLButtonElement>('.role-menu__item:not(:disabled)')?.focus()
+    rootRef.current?.querySelector<HTMLButtonElement>('.role-menu__item')?.focus()
     return () => {
       document.removeEventListener('mousedown', closeOutside)
       document.removeEventListener('keydown', closeOnEscape)
     }
-  }, [open])
+  }, [open, currentRole])
+
+  if (!currentRole) {
+    return (
+      <Link className="demo-role-switcher" to="/login" aria-label="Войти в личный кабинет">
+        <UserRound size={15} aria-hidden="true" />
+        <span className="role-menu__label">Войти</span>
+      </Link>
+    )
+  }
 
   return (
     <div className="role-menu" ref={rootRef}>
-      <button ref={buttonRef} type="button" className="demo-role-switcher" aria-haspopup="menu" aria-expanded={open} aria-label={currentTitle ? `Вы вошли как «${currentTitle}». Сменить роль` : 'Войти как…'} onClick={() => setOpen((value) => !value)}>
+      <button ref={buttonRef} type="button" className="demo-role-switcher" aria-haspopup="menu" aria-expanded={open} aria-label={`Вы вошли как «${currentTitle}». Открыть меню аккаунта`} onClick={() => setOpen((value) => !value)}>
         <UserRound size={15} aria-hidden="true" />
-        <span className="role-menu__label">{currentTitle ?? 'Войти как…'}</span>
-        {current?.short && <span className="role-menu__label role-menu__label--short">{current.short}</span>}
+        <span className="role-menu__label">{currentTitle}</span>
         <ChevronDown className="role-menu__chevron" size={15} aria-hidden="true" />
       </button>
       {open && (
-        <div className="role-menu__list" role="menu" aria-label="Войти как">
-          <p className="role-menu__hint">{currentRole ? 'Для другой роли потребуется войти в её учётную запись.' : 'Выберите кабинет и введите данные своей учётной записи.'}</p>
-          {roles.map(({ role, title, detail, icon: Icon }) => {
-            const current = role === currentRole
-            return (
-              <button key={role} type="button" role="menuitem" className="role-menu__item" disabled={current} onClick={() => { setOpen(false); onSelect(role) }}>
-                <span className="role-menu__icon"><Icon size={17} /></span>
-                <span className="role-menu__copy"><strong>{title}</strong><small>{current ? 'Вы вошли в этой роли' : detail}</small></span>
-                {current && <Check className="role-menu__check" size={16} aria-hidden="true" />}
-              </button>
-            )
-          })}
-          {currentRole && (
-            <button type="button" role="menuitem" className="role-menu__item role-menu__item--logout" onClick={() => { setOpen(false); onSignOut() }}>
-              <span className="role-menu__icon"><LogOut size={17} /></span>
-              <span className="role-menu__copy"><strong>Выйти</strong><small>Завершить сеанс</small></span>
-            </button>
-          )}
+        <div className="role-menu__list" role="menu" aria-label="Меню аккаунта">
+          <p className="role-menu__hint">Роль аккаунта: {currentTitle}</p>
+          <button type="button" role="menuitem" className="role-menu__item role-menu__item--logout" onClick={() => { setOpen(false); onSignOut() }}>
+            <span className="role-menu__icon"><LogOut size={17} /></span>
+            <span className="role-menu__copy"><strong>Выйти</strong><small>Завершить сеанс</small></span>
+          </button>
         </div>
       )}
     </div>
