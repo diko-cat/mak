@@ -1,6 +1,5 @@
 import app from '../src/app.js'
 
-type InjectOptions = NonNullable<Parameters<typeof app.inject>[0]>
 type InjectedResponse = {
   statusCode: number
   headers: Record<string, string | string[] | undefined>
@@ -23,7 +22,7 @@ async function handle(request: Request): Promise<Response> {
   const payload = hasBody ? Buffer.from(await request.arrayBuffer()) : undefined
 
   const result = (await app.inject({
-    method: request.method as InjectOptions['method'],
+    method: request.method as never,
     url: query ? `${apiPath}?${query}` : apiPath,
     headers,
     payload,
