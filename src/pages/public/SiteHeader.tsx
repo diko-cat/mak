@@ -28,15 +28,6 @@ export function SiteHeader() {
   // Мобильное меню закрывается после любого перехода.
   useEffect(() => { menuRef.current?.removeAttribute('open') }, [pathname])
 
-  /** Смена роли требует входа в соответствующую учётную запись. */
-  async function switchRole(role: Role) {
-    if (user) {
-      try { await logout() } catch { /* Локально закрываем сессию и при недоступности API. */ }
-      clearSession()
-    }
-    navigate(`/login?role=${role}`)
-  }
-
   async function signOut() {
     try { await logout() } catch { /* Локально закрываем сессию и при недоступности API. */ }
     clearSession()
@@ -63,7 +54,7 @@ export function SiteHeader() {
         </details>
 
         <div className="site-header__actions">
-          <RoleMenu currentRole={user?.role} onSelect={switchRole} onSignOut={signOut} />
+          <RoleMenu currentRole={user?.role} onSignOut={signOut} />
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'}>
             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
           </button>

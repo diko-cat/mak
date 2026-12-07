@@ -13,7 +13,7 @@ export function ProtectedRoute({ role, children }: ProtectedRouteProps) {
   const location = useLocation()
 
   if (!user) {
-    return <Navigate to={`/login?role=${role}`} replace state={{
+    return <Navigate to="/login" replace state={{
       message: 'Чтобы продолжить, войдите в свою учётную запись. После входа вы вернётесь в нужный раздел.',
       from: { pathname: location.pathname, search: location.search, hash: location.hash },
     }} />

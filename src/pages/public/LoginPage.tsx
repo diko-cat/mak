@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, HeartPulse, ShieldCheck, Sparkles, Stethoscope, UserRound } from 'lucide-react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { login, logout } from '../../api'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { login } from '../../api'
 import { Button } from '../../components/ui'
 import { setSession } from '../../store/session'
 import type { LoginCredentials, Role } from '../../types'
 import { roleHomePath } from './SiteHeader'
-
-const roleOptions: { role: Role; title: string; detail: string; icon: typeof UserRound }[] = [
-  { role: 'patient', title: 'Пациент', detail: 'Запись и история здоровья', icon: HeartPulse },
-  { role: 'doctor', title: 'Врач', detail: 'Расписание и пациенты', icon: Stethoscope },
-  { role: 'admin', title: 'Администратор', detail: 'Управление клиникой', icon: ShieldCheck },
-]
 
 interface LoginPageState {
   message?: string
@@ -26,25 +20,12 @@ function roleFromPath(pathname = ''): Role | null {
 }
 
 export function LoginPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const roleParam = searchParams.get('role')
-  const role: Role = roleParam === 'doctor' || roleParam === 'admin' ? roleParam : 'patient'
   const location = useLocation()
   const navigate = useNavigate()
   const state = (location.state as LoginPageState | null) ?? null
   const [credentials, setCredentials] = useState<LoginCredentials>({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    setError('')
-    setCredentials({ email: '', password: '' })
-  }, [role])
-
-  function selectRole(nextRole: Role) {
-    setError('')
-    setSearchParams({ role: nextRole }, { state: state?.from ? { from: state.from } : null })
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,10 +39,6 @@ export function LoginPage() {
     setError('')
     try {
       const user = await login({ email, password })
-      if (user.role !== role) {
-        await logout().catch(() => undefined)
-        throw new Error('Эта учётная запись не относится к выбранной роли.')
-      }
       setSession(user)
       const requestedPath = state?.from?.pathname
       const requestedRole = roleFromPath(requestedPath)
@@ -92,16 +69,8 @@ export function LoginPage() {
         </aside>
 
         <section className="login-card">
-          <div className="login-card__heading"><p className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Войти в кабинет</h2><p>Выберите кабинет и укажите email и пароль своей учётной записи.</p></div>
+          <div className="login-card__heading"><p className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h2>Войти в кабинет</h2><p>Введите email и пароль. Нужный кабинет откроется автоматически.</p></div>
           {state?.message && <div className="login-notice" role="status"><span><ShieldCheck size={18} /></span><p>{state.message}</p></div>}
-
-          <div className="role-picker" role="group" aria-label="Выберите роль">
-            {roleOptions.map(({ role: optionRole, title, detail, icon: Icon }) => (
-              <button className={`role-option ${role === optionRole ? 'role-option--active' : ''}`} type="button" key={optionRole} onClick={() => selectRole(optionRole)} aria-pressed={role === optionRole}>
-                <span className="role-option__icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{detail}</small></span><span className="role-option__radio" />
-              </button>
-            ))}
-          </div>
 
           <form className="login-form" onSubmit={submit}>
             <label className="form-field"><span>Email</span><input name="email" type="email" autoComplete="username" required value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} /></label>
