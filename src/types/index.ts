@@ -88,6 +88,13 @@ export interface User {
   doctorId?: string
 }
 
+export interface RegisterPatientInput {
+  name: string
+  email: string
+  phone: string
+  password: string
+}
+
 export type AppointmentStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled' | 'no-show'
 
 export interface Appointment {

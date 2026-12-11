@@ -34,8 +34,9 @@ before(async () => {
 
 after(async () => ctx.close())
 
-const send = (method: 'POST' | 'GET', url: string, payload?: unknown, cookie?: string) => ctx.app.inject({
+const send = (method: 'POST' | 'GET', url: string, payload?: unknown, cookie?: string, remoteAddress?: string) => ctx.app.inject({
   method, url, ...(payload === undefined ? {} : { payload: payload as object }), headers: cookie ? { cookie } : {},
+  ...(remoteAddress ? { remoteAddress } : {}),
 })
 const futureDate = (offset = 20) => addDays(todayKey('Asia/Almaty'), offset)
 const at = (date: string, hour: number, minute = 0) => zonedToUtc(date, hour * 60 + minute, 'Asia/Almaty').toISOString()
@@ -51,6 +52,57 @@ async function book(options: { date?: string; hour?: number; minute?: number; pa
 }
 
 describe('авторизация и сессии', () => {
+  test('регистрация создаёт пациента, хеширует пароль и сразу открывает сессию', async () => {
+    const registration = await send('POST', '/api/auth/register', {
+      name: '  Мария   Новая  ', email: ' New.Patient@Example.COM ', phone: '+7 (700) 123-45-67', password: 'strong-password',
+    })
+    assert.equal(registration.statusCode, 201)
+    assert.equal(registration.json().name, 'Мария Новая')
+    assert.equal(registration.json().email, 'new.patient@example.com')
+    assert.equal(registration.json().role, 'patient')
+    assert.equal(typeof registration.json().patientId, 'string')
+    const cookie = String(registration.headers['set-cookie']).split(';')[0]
+    assert.ok(cookie.startsWith(`${ctx.config.sessionCookieName}=`))
+    assert.equal((await send('GET', '/api/auth/session', undefined, cookie)).json().id, registration.json().id)
+    const ownPatient = await send('GET', `/api/patients/${registration.json().patientId}`, undefined, cookie)
+    assert.equal(ownPatient.statusCode, 200)
+    assert.equal(ownPatient.json().email, 'new.patient@example.com')
+    const anotherPatient = await send('GET', `/api/patients/${patientId}`, undefined, cookie)
+    assert.equal(anotherPatient.statusCode, 404)
+
+    const [account] = await ctx.db.query<{ name: string; email: string; phone: string; patient_id: string; password_hash: string }>(
+      `SELECT u.name, u.email, p.phone, u.patient_id, u.password_hash
+         FROM users u JOIN patients p ON p.id = u.patient_id WHERE u.id = $1`,
+      [registration.json().id],
+    )
+    assert.equal(account.name, 'Мария Новая')
+    assert.equal(account.email, 'new.patient@example.com')
+    assert.equal(account.phone, '+7 (700) 123-45-67')
+    assert.equal(account.patient_id, registration.json().patientId)
+    assert.notEqual(account.password_hash, 'strong-password')
+    assert.match(account.password_hash, /^scrypt\$/)
+
+    const login = await send('POST', '/api/auth/login', { email: 'NEW.PATIENT@example.com', password: 'strong-password' })
+    assert.equal(login.statusCode, 200)
+    assert.equal(login.json().id, registration.json().id)
+  })
+
+  test('повторный email и некорректные данные отклоняются без лишних записей', async () => {
+    const duplicate = await send('POST', '/api/auth/register', {
+      name: 'Другой Пациент', email: 'patient@sana.test', phone: '+7 700 123 45 67', password: 'strong-password',
+    })
+    assert.equal(duplicate.statusCode, 409)
+    assert.equal(duplicate.json().error.code, 'ACCOUNT_EXISTS')
+
+    const weakPassword = await send('POST', '/api/auth/register', {
+      name: 'Новый Пациент', email: 'weak@example.com', phone: '+7 700 123 45 67', password: 'short',
+    })
+    assert.equal(weakPassword.statusCode, 400)
+    assert.equal(weakPassword.json().error.code, 'VALIDATION_ERROR')
+    assert.equal((await ctx.db.query("SELECT id FROM users WHERE email = 'weak@example.com'")).length, 0)
+    assert.equal((await ctx.db.query("SELECT id FROM patients WHERE email = 'weak@example.com'")).length, 0)
+  })
+
   test('вход выдаёт 32-байтовый токен, хеш хранится в базе, выход отзывает сессию', async () => {
     const response = await send('POST', '/api/auth/login', { email: 'PATIENT@sana.test ', password: PASSWORD })
     assert.equal(response.statusCode, 200)
@@ -94,11 +146,12 @@ describe('авторизация и сессии', () => {
   })
 
   test('частые попытки входа ограничены', async () => {
-    for (let index = 0; index < 6; index++) {
-      const response = await send('POST', '/api/auth/login', { email: `unknown${index}@sana.test`, password: 'wrong-password' })
+    const remoteAddress = '198.51.100.42'
+    for (let index = 0; index < 10; index++) {
+      const response = await send('POST', '/api/auth/login', { email: `unknown${index}@sana.test`, password: 'wrong-password' }, undefined, remoteAddress)
       assert.equal(response.statusCode, 401)
     }
-    const limited = await send('POST', '/api/auth/login', { email: 'last@sana.test', password: 'wrong-password' })
+    const limited = await send('POST', '/api/auth/login', { email: 'last@sana.test', password: 'wrong-password' }, undefined, remoteAddress)
     assert.equal(limited.statusCode, 429)
     assert.equal(limited.json().error.code, 'RATE_LIMITED')
   })

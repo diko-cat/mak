@@ -363,6 +363,11 @@ button { color: inherit; }
 .demo-hint p { margin: 0; font-size: 12px; line-height: 1.6; }
 .login-card__footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; color: var(--muted-light); font-size: 11px; }
 .login-card__footer span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.login-mode-switch { margin: 18px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
+.login-mode-switch button { padding: 0; border: 0; color: var(--green); font: inherit; font-weight: 650; background: transparent; cursor: pointer; }
+.login-mode-switch button:hover { text-decoration: underline; }
+.login-card__privacy { margin: 13px 0 0; color: var(--muted-light); text-align: center; font-size: 11px; line-height: 1.55; }
+.login-card__privacy a { color: var(--green); text-decoration: underline; }
 
 .role-landing { min-height: calc(100vh - 180px); padding: 69px 0 40px; background: radial-gradient(ellipse at 30% 0%, color-mix(in srgb, #e3eddf 35%, var(--page)) 0, transparent 45%), var(--page); }
 .role-landing__inner { display: grid; grid-template-columns: 1.3fr .7fr; gap: 22px; align-items: stretch; max-width: 1000px; }

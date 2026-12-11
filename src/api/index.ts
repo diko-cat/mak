@@ -22,6 +22,7 @@ import {
   type MedicalConclusion,
   type Patient,
   type PresenceEvent,
+  type RegisterPatientInput,
   type Service,
   type ServiceInput,
   type User,
@@ -114,6 +115,10 @@ export async function login(credentials: LoginCredentials): Promise<User> {
     method: 'POST',
     body: { email: credentials.email, password: credentials.password },
   })
+}
+
+export async function registerPatient(input: RegisterPatientInput): Promise<User> {
+  return request<User>('/auth/register', { method: 'POST', body: input })
 }
 
 export async function logout(): Promise<void> {
