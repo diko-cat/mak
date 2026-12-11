@@ -22,6 +22,7 @@ import { Button, SectionHeading } from '../../components/ui'
 import { useReveal } from '../../hooks/useReveal'
 import type { Clinic, Doctor, Service } from '../../types'
 import { BookLink } from './BookLink'
+import { compareDoctorsBySurname, doctorPhotoUrl } from './doctorProfiles'
 import { countLabel, isPhysician, orderNumber } from './usePublicData'
 
 const currency = new Intl.NumberFormat('ru-KZ', { maximumFractionDigits: 0 })
@@ -120,7 +121,8 @@ export function ServicesSection({ services, page, limit }: SectionProps & { serv
 }
 
 export function DoctorsSection({ doctors, page, limit }: SectionProps & { doctors: Doctor[]; limit?: number }) {
-  const { options, filtered } = useFilter(doctors, 'specialty', (doctor) => doctor.specialty, Boolean(page))
+  const sortedDoctors = [...doctors].sort(compareDoctorsBySurname)
+  const { options, filtered } = useFilter(sortedDoctors, 'specialty', (doctor) => doctor.specialty, Boolean(page))
   const shown = limit ? filtered.slice(0, limit) : filtered
   useReveal('.section--doctors .section-heading')
   useReveal('.doctor-card', [shown.length])
@@ -135,15 +137,20 @@ export function DoctorsSection({ doctors, page, limit }: SectionProps & { doctor
         </div>
         {page && options.length > 1 && <FilterChips param="specialty" label="Специальность" options={options} />}
         <div className="doctors-grid">
-          {shown.map((doctor, index) => (
-            <article className="doctor-card" key={doctor.id}>
-              <div className={`doctor-portrait doctor-portrait--${doctor.accent}`}>
-                <div className="doctor-portrait__circle"><span>{doctor.initials}</span></div>
-                <span className="doctor-order">{orderNumber(index)}</span>
-              </div>
-              <div className="doctor-card__body"><p className="eyebrow">{doctor.specialty}</p><h3><Link className="doctor-card__name" to={`/doctors/${doctor.id}`}>{doctor.name}</Link></h3><p>{countLabel(doctor.experienceYears, ['год', 'года', 'лет'])} практики</p><BookLink doctorId={doctor.id}>Записаться <ArrowUpRight size={15} /></BookLink></div>
-            </article>
-          ))}
+          {shown.map((doctor, index) => {
+            const photoUrl = doctorPhotoUrl(doctor)
+            return (
+              <article className="doctor-card" key={doctor.id}>
+                <div className={`doctor-portrait doctor-portrait--${doctor.accent}`}>
+                  {photoUrl
+                    ? <img className="doctor-profile__photo" src={photoUrl} alt={doctor.name} loading="lazy" />
+                    : <div className="doctor-portrait__circle"><span>{doctor.initials}</span></div>}
+                  <span className="doctor-order">{orderNumber(index)}</span>
+                </div>
+                <div className="doctor-card__body"><p className="eyebrow">{doctor.specialty}</p><h3><Link className="doctor-card__name" to={`/doctors/${doctor.id}`}>{doctor.name}</Link></h3><p>{countLabel(doctor.experienceYears, ['год', 'года', 'лет'])} практики</p><BookLink doctorId={doctor.id}>Записаться <ArrowUpRight size={15} /></BookLink></div>
+              </article>
+            )
+          })}
           {doctors.length === 0 && <p className="loading-note">Загружаем команду…</p>}
         </div>
       </div>
