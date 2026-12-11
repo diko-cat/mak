@@ -7,6 +7,7 @@ import { buttonStyles } from '../../components/ui'
 import type { Doctor, Service } from '../../types'
 import { addDays, dateFormat, formatPrice, formatTime, shortDateFormat, toDateKey, weekdayFormat } from '../cabinet/format'
 import { BookLink } from './BookLink'
+import { doctorPhotoUrl } from './doctorProfiles'
 import { NotFoundPage } from './NotFoundPage'
 import { countLabel, usePublicData } from './usePublicData'
 
@@ -45,6 +46,7 @@ export function DoctorPage() {
   const doctor = doctors.find((entry) => entry.id === id)
   const doctorServices: Service[] = doctor ? services.filter((service) => service.specialty === doctor.specialty) : []
   const duration = doctorServices.length ? Math.min(...doctorServices.map((service) => service.durationMinutes)) : 30
+  const photoUrl = doctor ? doctorPhotoUrl(doctor) : undefined
   const { slots, error } = useNearestSlots(doctor, duration)
   // Если услуга у врача одна, её тоже можно выбрать заранее.
   const onlyServiceId = doctorServices.length === 1 ? doctorServices[0].id : undefined
@@ -61,8 +63,8 @@ export function DoctorPage() {
         <div className="doctor-page__grid">
           <aside className="doctor-profile">
             <div className={`doctor-portrait doctor-portrait--${doctor.accent}`}>
-              {doctor.photoUrl
-                ? <img className="doctor-profile__photo" src={doctor.photoUrl} alt={doctor.name} />
+              {photoUrl
+                ? <img className="doctor-profile__photo" src={photoUrl} alt={doctor.name} />
                 : <div className="doctor-portrait__circle" aria-hidden="true"><span>{doctor.initials}</span></div>}
             </div>
             <div className="doctor-profile__body">
